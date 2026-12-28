@@ -1868,6 +1868,7 @@
                 <button class="btn btn-secondary" id="openProjectBtn" type="button"><i class="fas fa-folder-open" aria-hidden="true"></i> Open</button>
                 <button class="btn btn-secondary" id="newProjectBtn" type="button" aria-label="Start a new project" title="Start a new project"><i class="fas fa-file" aria-hidden="true"></i> New</button>
                 <button class="btn btn-secondary export-jump-btn" id="exportJumpBtn" type="button" aria-label="Scroll to Export Image" title="Scroll down to Export Image"><i class="fas fa-arrow-down" aria-hidden="true"></i> Export</button>
+                <button class="btn btn-secondary" id="installAppBtn" type="button" aria-label="Install TextBI app" title="Install TextBI as an app" style="display:none"><i class="fas fa-download" aria-hidden="true"></i> Install App</button>
             </div>
         </div>
         <input class="project-file-input" id="projectFileInput" type="file" accept=".json,application/json">
@@ -2419,6 +2420,7 @@
         const favoriteStylesStorageKey = 'textbi.favoriteStyles.v1';
         let favoriteDesignPresets = [];
         const downloadBtn = document.getElementById('downloadBtn');
+        const installAppBtn = document.getElementById('installAppBtn');
         const sampleImageContainer = document.querySelector('.sample-images');
         window.TEXTBI_SAMPLE_LIBRARY.forEach((photo, index) => {
             const card = document.createElement('figure');
@@ -5281,6 +5283,45 @@
                 downloadBtn.innerHTML = '<i class="fas fa-download" aria-hidden="true"></i> Export Image';
                 downloadBtn.disabled = false;
             }
+        });
+
+        // Installable PWA support
+        let deferredPrompt = null;
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            if (installAppBtn) {
+                installAppBtn.style.display = 'inline-flex';
+                installAppBtn.disabled = false;
+            }
+        });
+
+        installAppBtn.addEventListener('click', async () => {
+            if (!deferredPrompt) return;
+            installAppBtn.disabled = true;
+            installAppBtn.innerHTML = '<i class="fas fa-spinner fa-spin" aria-hidden="true"></i> Installing…';
+            try {
+                const { outcome } = await deferredPrompt.prompt();
+                if (outcome === 'accepted') {
+                    setEditorStatus('TextBI installed as an app.');
+                } else {
+                    setEditorStatus('Installation dismissed.', true);
+                }
+            } catch (error) {
+                console.error('Error installing app:', error);
+                setEditorStatus('The app could not be installed.', true);
+            } finally {
+                deferredPrompt = null;
+                installAppBtn.style.display = 'none';
+                installAppBtn.innerHTML = '<i class="fas fa-download" aria-hidden="true"></i> Install App';
+                installAppBtn.disabled = false;
+            }
+        });
+
+        window.addEventListener('appinstalled', () => {
+            setEditorStatus('TextBI installed as an app.');
+            if (installAppBtn) installAppBtn.style.display = 'none';
+            deferredPrompt = null;
         });
 
         finalDownloadBtn.addEventListener('click', () => {
