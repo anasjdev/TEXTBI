@@ -36,63 +36,46 @@
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
-      "@type": "WebPage",
-      "name": "TextBI — Free Online Wallpaper, Text Logo & YouTube Banner Maker",
-      "description": "Design wallpapers, text logos, and YouTube banners in TextBI. Customize text and images, then export PNG or JPEG in your browser.",
-      "url": "https://anasjdev.github.io/TEXTBI/",
-      "inLanguage": "en",
-      "isPartOf": {
-        "@type": "WebSite",
-        "name": "TextBI",
-        "url": "https://anasjdev.github.io/TEXTBI/"
-      }
-    }
-    </script>
-    <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@type": "WebApplication",
-      "name": "TextBI",
-      "url": "https://anasjdev.github.io/TEXTBI/",
-      "inLanguage": "en",
-      "isAccessibleForFree": true,
-      "browserRequirements": "Requires a modern web browser with JavaScript enabled.",
-      "description": "Design wallpapers, text logos, and YouTube banners in TextBI. Customize text and images, then export PNG or JPEG in your browser.",
-      "applicationCategory": "DesignApplication",
-      "operatingSystem": "Any",
-      "publisher": {
-        "@type": "Organization",
-        "name": "Anas Interactive",
-        "url": "https://github.com/Anas-Interactive",
-        "sameAs": "https://github.com/Anas-Interactive"
-      },
-      "featureList": [
-        "YouTube banner maker with a 2560 by 1440 pixel canvas",
-        "Text logo maker with a 1024 by 1024 pixel canvas and transparent PNG export",
-        "Wallpaper maker using the current device's physical screen resolution",
-        "Custom fonts, colors, and image backgrounds",
-        "Browser-based editing with local image uploads"
-      ],
-      "offers": {
-        "@type": "Offer",
-        "price": "0",
-        "priceCurrency": "USD"
-      }
-    }
-    </script>
-    <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@type": "WebSite",
-      "name": "TextBI",
-      "url": "https://anasjdev.github.io/TEXTBI/",
-      "inLanguage": "en",
-      "publisher": {
-        "@type": "Organization",
-        "name": "Anas Interactive",
-        "url": "https://github.com/Anas-Interactive",
-        "sameAs": "https://github.com/Anas-Interactive"
-      }
+      "@graph": [
+        {
+          "@type": "WebSite",
+          "@id": "https://anasjdev.github.io/TEXTBI/#website",
+          "name": "TextBI",
+          "url": "https://anasjdev.github.io/TEXTBI/",
+          "inLanguage": "en",
+          "publisher": { "@type": "Organization", "name": "Anas Interactive", "url": "https://github.com/Anas-Interactive" }
+        },
+        {
+          "@type": "WebApplication",
+          "@id": "https://anasjdev.github.io/TEXTBI/#app",
+          "name": "TextBI — Free Online Wallpaper, Text Logo & YouTube Banner Maker",
+          "url": "https://anasjdev.github.io/TEXTBI/",
+          "inLanguage": "en",
+          "isAccessibleForFree": true,
+          "browserRequirements": "Requires a modern web browser with JavaScript enabled.",
+          "description": "Design wallpapers, text logos, and YouTube banners in TextBI. Customize text and images, then export PNG or JPEG in your browser.",
+          "applicationCategory": "DesignApplication",
+          "operatingSystem": "Any",
+          "publisher": { "@type": "Organization", "name": "Anas Interactive", "url": "https://github.com/Anas-Interactive" },
+          "featureList": [
+            "YouTube banner maker with a 2560 by 1440 pixel canvas",
+            "Text logo maker with a 1024 by 1024 pixel canvas and transparent PNG export",
+            "Wallpaper maker using the current device's physical screen resolution",
+            "Custom fonts, colors, and image backgrounds",
+            "Browser-based editing with local image uploads"
+          ],
+          "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+        },
+        {
+          "@type": "FAQPage",
+          "@id": "https://anasjdev.github.io/TEXTBI/#faq",
+          "mainEntity": [
+            { "@type": "Question", "name": "Is TextBI safe to use?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. TextBI runs 100% in your browser using HTML5 Canvas. Your images and text never leave your device." } },
+            { "@type": "Question", "name": "Is TextBI free?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. TextBI is free with no watermarks, no login wall, and no paid tier." } },
+            { "@type": "Question", "name": "Is TextBI open source on GitHub?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. TextBI is open source on GitHub at https://github.com/Anas-Interactive." } }
+          ]
+        }
+      ]
     }
     </script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
