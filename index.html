@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Design wallpapers, text logos, and YouTube banners in TextBI. Customize text and images, then export PNG or JPEG in your browser.">
+    <meta name="description" content="Design wallpapers, text logos, and YouTube banners in TextBI. No sign-up or install. Customize text and images, then export PNG or JPEG in your browser.">
     <meta name="google-site-verification" content="xigjG8XC_NCQru3L5mfsyYNw-wSPyeRuJW32YJaR3wE" />
     <meta name="robots" content="index,follow,max-image-preview:large">
     <meta name="theme-color" content="#111827">
@@ -19,7 +19,7 @@
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="TextBI">
     <meta property="og:title" content="TextBI — Free Online Wallpaper, Text Logo &amp; YouTube Banner Maker">
-    <meta property="og:description" content="Design wallpapers, text logos, and YouTube banners in TextBI. Customize text and images, then export PNG or JPEG in your browser.">
+    <meta property="og:description" content="Design wallpapers, text logos, and YouTube banners in TextBI. No sign-up or install. Customize text and images, then export PNG or JPEG in your browser.">
     <meta property="og:url" content="https://anasjdev.github.io/TEXTBI/">
     <meta property="og:image" content="https://anasjdev.github.io/TEXTBI/social-card.png">
     <meta property="og:image:width" content="1200">
@@ -27,8 +27,10 @@
     <meta property="og:image:alt" content="TextBI free browser design tools for wallpapers, logos, and YouTube banners.">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="TextBI — Free Online Wallpaper, Text Logo &amp; YouTube Banner Maker">
-    <meta name="twitter:description" content="Design wallpapers, text logos, and YouTube banners in TextBI. Customize text and images, then export PNG or JPEG in your browser.">
-    <meta name="twitter:image" content="https://anasjdev.github.io/TEXTBI/social-card.png">
+    <meta name="twitter:description" content="Design wallpapers, text logos, and YouTube banners in TextBI. No sign-up or install. Customize text and images, then export PNG or JPEG in your browser.">
+    <meta name="twitter:image" content="https://anasjdev.github.io/TEXTBI/twitter-card.png">
+    <meta name="twitter:image:width" content="1200">
+    <meta name="twitter:image:height" content="600">
     <meta name="twitter:image:alt" content="TextBI free browser design tools for wallpapers, logos, and YouTube banners.">
     <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
     <link rel="preconnect" href="https://images.unsplash.com" crossorigin>
@@ -38,12 +40,28 @@
       "@context": "https://schema.org",
       "@graph": [
         {
+          "@type": "Organization",
+          "@id": "https://anasjdev.github.io/TEXTBI/#organization",
+          "name": "Anas Interactive",
+          "url": "https://anasjdev.github.io/TEXTBI/",
+          "logo": {
+            "@type": "ImageObject",
+            "url": "https://anasjdev.github.io/TEXTBI/icon.png",
+            "width": 2048,
+            "height": 2048
+          },
+          "sameAs": [
+            "https://github.com/Anas-Interactive",
+            "https://www.producthunt.com/products/textbi"
+          ]
+        },
+        {
           "@type": "WebSite",
           "@id": "https://anasjdev.github.io/TEXTBI/#website",
           "name": "TextBI",
           "url": "https://anasjdev.github.io/TEXTBI/",
           "inLanguage": "en",
-          "publisher": { "@type": "Organization", "name": "Anas Interactive", "url": "https://github.com/Anas-Interactive" }
+          "publisher": { "@id": "https://anasjdev.github.io/TEXTBI/#organization" }
         },
         {
           "@type": "WebApplication",
@@ -53,10 +71,17 @@
           "inLanguage": "en",
           "isAccessibleForFree": true,
           "browserRequirements": "Requires a modern web browser with JavaScript enabled.",
-          "description": "Design wallpapers, text logos, and YouTube banners in TextBI. Customize text and images, then export PNG or JPEG in your browser.",
+          "description": "Design wallpapers, text logos, and YouTube banners in TextBI. No sign-up or install. Customize text and images, then export PNG or JPEG in your browser.",
+          "image": {
+            "@type": "ImageObject",
+            "url": "https://anasjdev.github.io/TEXTBI/social-card.png",
+            "width": 1200,
+            "height": 630
+          },
+          "dateModified": "2026-12-30",
           "applicationCategory": "DesignApplication",
           "operatingSystem": "Any",
-          "publisher": { "@type": "Organization", "name": "Anas Interactive", "url": "https://github.com/Anas-Interactive" },
+          "publisher": { "@id": "https://anasjdev.github.io/TEXTBI/#organization" },
           "featureList": [
             "YouTube banner maker with a 2560 by 1440 pixel canvas",
             "Text logo maker with a 1024 by 1024 pixel canvas and transparent PNG export",
@@ -67,12 +92,35 @@
           "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
         },
         {
+          "@type": "WebPage",
+          "@id": "https://anasjdev.github.io/TEXTBI/#webpage",
+          "url": "https://anasjdev.github.io/TEXTBI/",
+          "name": "TextBI — Free Online Wallpaper, Text Logo & YouTube Banner Maker",
+          "description": "Design wallpapers, text logos, and YouTube banners in TextBI. No sign-up or install. Customize text and images, then export PNG or JPEG in your browser.",
+          "inLanguage": "en",
+          "isPartOf": { "@id": "https://anasjdev.github.io/TEXTBI/#website" },
+          "dateModified": "2026-12-30",
+          "image": {
+            "@type": "ImageObject",
+            "url": "https://anasjdev.github.io/TEXTBI/social-card.png",
+            "width": 1200,
+            "height": 630
+          }
+        },
+        {
           "@type": "FAQPage",
           "@id": "https://anasjdev.github.io/TEXTBI/#faq",
           "mainEntity": [
-            { "@type": "Question", "name": "Is TextBI safe to use?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. TextBI runs 100% in your browser using HTML5 Canvas. Your images and text never leave your device." } },
+            { "@type": "Question", "name": "Is TextBI safe to use?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. TextBI runs in your browser using HTML5 Canvas. Your images and text are processed locally and are not sent to a TextBI server." } },
             { "@type": "Question", "name": "Is TextBI free?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. TextBI is free with no watermarks, no login wall, and no paid tier." } },
-            { "@type": "Question", "name": "Is TextBI open source on GitHub?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. TextBI is open source on GitHub at https://github.com/Anas-Interactive." } }
+            { "@type": "Question", "name": "Is TextBI open source on GitHub?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. TextBI is open source on GitHub at https://github.com/Anas-Interactive." } },
+            { "@type": "Question", "name": "Does TextBI upload my images?", "acceptedAnswer": { "@type": "Answer", "text": "No. Images selected from your device are processed in your browser and are not sent to a TextBI server. The editor also restores a browser-local draft when you return." } },
+            { "@type": "Question", "name": "What sizes can I export?", "acceptedAnswer": { "@type": "Answer", "text": "Wallpaper mode uses your device's detected screen size and pixel ratio, capped at 8192 pixels on the longest edge. Logo mode exports 1024 × 1024 pixels, and YouTube banner mode exports 2560 × 1440 pixels with a 1546 × 423 pixel safe-area guide." } },
+            { "@type": "Question", "name": "Can I export a transparent design?", "acceptedAnswer": { "@type": "Answer", "text": "Transparent PNG is supported for Logo mode and the image-filled text option. JPEG does not support transparency and uses a white background where needed. YouTube banners always export with an opaque background." } },
+            { "@type": "Question", "name": "Does TextBI create vector logos or remove image backgrounds?", "acceptedAnswer": { "@type": "Answer", "text": "No. The logo maker exports a 1024 × 1024 raster image, not SVG or another vector format. The image-filled text effect clips the selected photo to the letters; it does not identify people or objects, detect a subject, or remove a background." } },
+            { "@type": "Question", "name": "Can I use my own font?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. Upload a TTF, OTF, WOFF, or WOFF2 font (up to 5 MB each, 10 MB total). The font is included when you save a project." } },
+            { "@type": "Question", "name": "Can I save and reopen a project?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. Save a portable JSON project, including uploaded image data, or use the browser-local autosave draft. Start a new project to reset the canvas and its undo/redo history; save first if you want to keep a copy." } },
+            { "@type": "Question", "name": "Does the editor work on a phone?", "acceptedAnswer": { "@type": "Answer", "text": "The interface is responsive and the editor adapts to narrow screens. Export dimensions still follow the canvas rules above: wallpaper mode uses the device's screen size, while logos and banners use their fixed canvases." } }
           ]
         }
       ]
@@ -1813,6 +1861,110 @@
             }
         }
 
+        .quick-summary {
+            width: 100%;
+            display: grid;
+            grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+            gap: 24px;
+            align-items: center;
+            margin: 0 auto 22px;
+            padding: 22px 24px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            background: linear-gradient(120deg, rgba(0, 191, 255, 0.08), rgba(255, 215, 0, 0.05));
+        }
+
+        .quick-summary-copy h2 {
+            margin: 0 0 8px;
+            color: #fff;
+            font-size: 1.35rem;
+        }
+
+        .quick-summary-copy p {
+            margin: 0;
+            color: #b8c2d4;
+            line-height: 1.6;
+        }
+
+        .quick-facts {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+            margin: 0;
+        }
+
+        .quick-facts div {
+            padding: 10px 12px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            background: rgba(9, 14, 27, 0.35);
+        }
+
+        .quick-facts dt {
+            color: #ffd700;
+            font-size: 0.78rem;
+            font-weight: 800;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+        }
+
+        .quick-facts dd {
+            margin: 3px 0 0;
+            color: #dbe3ef;
+            font-size: 0.84rem;
+            line-height: 1.4;
+        }
+
+        .seo-copy table {
+            width: 100%;
+            margin: 16px 0 12px;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+
+        .seo-copy caption {
+            padding: 0 0 8px;
+            color: #dbe3ef;
+            font-size: 0.9rem;
+            font-weight: 700;
+            text-align: left;
+        }
+
+        .seo-copy th,
+        .seo-copy td {
+            padding: 10px 12px;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            text-align: left;
+            vertical-align: top;
+        }
+
+        .seo-copy thead th {
+            background: rgba(255, 255, 255, 0.06);
+            color: #fff;
+            font-size: 0.8rem;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+        }
+
+        .seo-copy tbody th {
+            color: #ffd700;
+            font-weight: 700;
+        }
+
+        .seo-copy tbody tr:nth-child(even) {
+            background: rgba(255, 255, 255, 0.025);
+        }
+
+        .seo-copy .helper-text {
+            margin-top: 0;
+        }
+
+        @media (max-width: 900px) {
+            .quick-summary {
+                grid-template-columns: minmax(0, 1fr);
+            }
+        }
+
         @media (prefers-reduced-motion: reduce) {
             *,
             *::before,
@@ -1835,6 +1987,19 @@
             <h1>TextBI — Free Online Wallpaper, Text Logo &amp; YouTube Banner Maker</h1>
             <p class="subtitle">Your free all-in-one creator studio—design and export, right in your browser.</p>
         </header>
+
+        <section class="quick-summary" aria-labelledby="quickSummaryTitle">
+            <div class="quick-summary-copy">
+                <h2 id="quickSummaryTitle">A free design studio that runs in your browser</h2>
+                <p>TextBI combines text, fonts, colors, and photos to make wallpapers, text logos, and YouTube banners. Choose a sample or upload your own image, adjust the design, and export a full-size PNG or JPEG. No sign-up, no install, and no account.</p>
+            </div>
+            <dl class="quick-facts">
+                <div><dt>Free</dt><dd>No watermark, login, or paid tier</dd></div>
+                <div><dt>Private</dt><dd>Images are processed in your browser</dd></div>
+                <div><dt>Export</dt><dd>PNG or JPEG at full size</dd></div>
+                <div><dt>Canvases</dt><dd>Device wallpaper · 1024 × 1024 logo · 2560 × 1440 banner</dd></div>
+            </dl>
+        </section>
 
         <nav class="mode-switch" role="tablist" aria-label="Choose a design type">
             <button class="mode-tab" id="modeBehind" type="button" role="tab" aria-selected="true" aria-controls="screenshotContainer" data-mode="behind">Wallpaper</button>
@@ -1956,6 +2121,11 @@
                         <label class="field-label" for="wallpaperMaskBackgroundColor" style="margin-top: 14px;">Background color</label>
                         <input class="field-color" id="wallpaperMaskBackgroundColor" type="color" value="#172554">
                     </div>
+                    <div id="wallpaperMaskGradientColorControl" hidden>
+                        <label class="field-label" style="margin-top: 14px;">Gradient colors</label>
+                        <input class="field-color" id="wallpaperMaskGradientColor1" type="color" value="#FFD700">
+                        <input class="field-color" id="wallpaperMaskGradientColor2" type="color" value="#00BFFF">
+                    </div>
                 </div>
                 <p class="helper-text">Adjust image opacity to blend the photo with your text colors while keeping it clipped inside the letters. Choose a solid or gradient background outside the text, or keep it transparent for PNG.</p>
             </div>
@@ -1971,6 +2141,11 @@
                 </select>
                 <label class="field-label" for="backgroundColor" style="margin-top: 14px;">Background color</label>
                 <input class="field-color" id="backgroundColor" type="color" value="#172554">
+                <div id="backgroundGradientColorControl" hidden>
+                    <label class="field-label" style="margin-top: 14px;">Gradient colors</label>
+                    <input class="field-color" id="backgroundGradientColor1" type="color" value="#FFD700">
+                    <input class="field-color" id="backgroundGradientColor2" type="color" value="#00BFFF">
+                </div>
                 <p class="helper-text">Transparent backgrounds are available for logos. YouTube banners always export with an opaque background.</p>
             </div>
 
@@ -2297,17 +2472,76 @@
             <p>Design YouTube channel art on a 2560 × 1440 pixel canvas. Add a title and optional subtitle, choose an image or color background, and use the safe-area guide to keep important details visible across devices. Export as PNG or JPEG.</p>
             <h3>Free online text logo maker</h3>
             <p>Create a square logo with custom text, font, and colors on a 1024 × 1024 canvas. Choose PNG to preserve a transparent background, or JPEG for a white-background copy.</p>
+            <h3>Canvas sizes and exports</h3>
+            <table>
+                <caption>TextBI canvas sizes, transparency, and recommended export formats</caption>
+                <thead>
+                    <tr><th scope="col">Use case</th><th scope="col">Canvas</th><th scope="col">Transparency</th><th scope="col">Recommended export</th></tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <th scope="row">Wallpaper</th>
+                        <td>Your device's screen size and pixel ratio, capped at 8192 px on the longest edge</td>
+                        <td>Optional with the image-filled text effect</td>
+                        <td>PNG for transparency; JPEG for a smaller file</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Text logo</th>
+                        <td>1024 × 1024 px</td>
+                        <td>PNG only; JPEG uses a white background</td>
+                        <td>PNG for a transparent logo; JPEG for a white-background copy</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">YouTube banner</th>
+                        <td>2560 × 1440 px, with a 1546 × 423 px central safe-area guide</td>
+                        <td>No; banners export with an opaque background</td>
+                        <td>PNG or JPEG</td>
+                    </tr>
+                </tbody>
+            </table>
+            <p class="helper-text">The preview scales to fit your screen; the export keeps the listed pixel dimensions. Wallpaper output follows the browser-detected device, not a chosen target device.</p>
+
+            <h3>Who TextBI is for</h3>
+            <p>YouTubers and streamers preparing channel art, designers and hobbyists making a text logo or wordmark, and anyone who wants a title or quote on a wallpaper. TextBI is aimed at text-based graphics: it does not generate custom icons, vector SVG files, or automatic subject removal.</p>
+
+            <h3>Before you export</h3>
+            <ol>
+                <li>Check the canvas caption and export preview for the exact pixel dimensions.</li>
+                <li>For a logo, choose Transparent PNG only when the square background should disappear; otherwise JPEG gives a smaller file.</li>
+                <li>For a YouTube banner, keep the channel name and tagline inside the safe-area guide and check YouTube's current device previews.</li>
+                <li>For wallpaper, review the exported image on the target screen; the canvas follows your current device, not a phone or monitor you choose later.</li>
+            </ol>
+
             <h3>How to make a wallpaper, YouTube banner, or logo</h3>
-            <ul>
+            <ol>
                 <li>Select Wallpaper, YouTube Banner, or Logo above.</li>
                 <li>Choose a background, enter your title, and adjust the font and colors.</li>
                 <li>Check the preview, choose PNG or JPEG, then download your image.</li>
-            </ul>
+            </ol>
+
             <h3>Common questions</h3>
+            <h4>Is TextBI safe to use?</h4>
+            <p>Yes. TextBI runs in your browser using HTML5 Canvas. Your images and text are processed locally and are not sent to a TextBI server.</p>
+            <h4>Is TextBI free?</h4>
+            <p>Yes. TextBI is free with no watermarks, no login wall, and no paid tier.</p>
+            <h4>Is TextBI open source on GitHub?</h4>
+            <p>Yes. TextBI is open source on GitHub at https://github.com/Anas-Interactive.</p>
+            <h4>Can I use TextBI for free?</h4>
+            <p>Yes. TextBI is free with no watermarks, no login wall, and no paid tier.</p>
+            <h4>Does TextBI upload my images?</h4>
+            <p>No. Images selected from your device are processed in your browser and are not sent to a TextBI server. The editor also restores a browser-local draft when you return.</p>
+            <h4>What sizes can I export?</h4>
+            <p>Wallpaper mode uses your device's detected screen size and pixel ratio, capped at 8192 pixels on the longest edge. Logo mode exports 1024 × 1024 pixels, and YouTube banner mode exports 2560 × 1440 pixels with a 1546 × 423 pixel safe-area guide.</p>
             <h4>Can I export a transparent design?</h4>
-            <p>Transparent PNG is supported for Logo mode and the image-filled text option. JPEG does not support transparency and uses a white background where needed.</p>
-            <h4>Are my uploaded images sent to TextBI?</h4>
-            <p>Images selected from your device are processed in your browser and are not sent to a TextBI server. TextBI is free to use and does not require an account or software installation.</p>
+            <p>Transparent PNG is supported for Logo mode and the image-filled text option. JPEG does not support transparency and uses a white background where needed. YouTube banners always export with an opaque background.</p>
+            <h4>Does TextBI create vector logos or remove image backgrounds?</h4>
+            <p>No. The logo maker exports a 1024 × 1024 raster image, not SVG or another vector format. The image-filled text effect clips the selected photo to the letters; it does not identify people or objects, detect a subject, or remove a background.</p>
+            <h4>Can I use my own font?</h4>
+            <p>Yes. Upload a TTF, OTF, WOFF, or WOFF2 font (up to 5 MB each, 10 MB total). The font is included when you save a project.</p>
+            <h4>Can I save and reopen a project?</h4>
+            <p>Yes. Save a portable JSON project, including uploaded image data, or use the browser-local autosave draft. Start a new project to reset the canvas and its undo/redo history; save first if you want to keep a copy.</p>
+            <h4>Does the editor work on a phone?</h4>
+            <p>The interface is responsive and the editor adapts to narrow screens. Export dimensions still follow the canvas rules above: wallpaper mode uses the device's screen size, while logos and banners use their fixed canvases.</p>
             <h3>Made with TextBI</h3>
             <div class="showcase-callout">
                 <div class="showcase-callout-copy">
@@ -2337,6 +2571,11 @@
                 <li><a href="text-behind-image/index.html">Create a text-behind-image effect</a></li>
                 <li><a href="showcase/index.html">Explore 60 design samples</a></li>
                 <li><a href="guides/index.html">Read TextBI design guides</a></li>
+                <li><a href="guides/youtube-banner-size/index.html">YouTube banner size and safe-area guide</a></li>
+                <li><a href="guides/transparent-logo/index.html">Transparent logo PNG guide</a></li>
+                <li><a href="guides/image-filled-text/index.html">Put an image inside text</a></li>
+                <li><a href="guides/wallpaper-with-text/index.html">Make a wallpaper with text</a></li>
+                <li><a href="guides/text-behind-image/index.html">Text-behind-image design tips</a></li>
                 <li><a href="https://github.com/Anas-Interactive">Visit Anas Interactive on GitHub</a></li>
                 <li><a href="https://www.producthunt.com/products/textbi?launch=textbi">Visit TextBI on Product Hunt</a></li>
             </ul>
@@ -2499,7 +2738,10 @@
         const canvasDimensions = document.getElementById('canvasDimensions');
         const previewLabel = document.getElementById('previewLabel');
         const backgroundModeInput = document.getElementById('backgroundMode');
-        const backgroundColorInput = document.getElementById('backgroundColor');
+         const backgroundColorInput = document.getElementById('backgroundColor');
+         const backgroundGradientColorControl = document.getElementById('backgroundGradientColorControl');
+         const backgroundGradientColor1Input = document.getElementById('backgroundGradientColor1');
+         const backgroundGradientColor2Input = document.getElementById('backgroundGradientColor2');
         const designSubtitle = document.getElementById('designSubtitle');
         const fontFamilyInput = document.getElementById('fontFamily');
         const uploadFontBtn = document.getElementById('uploadFontBtn');
@@ -2518,7 +2760,10 @@
         const wallpaperMaskImageOpacityValue = document.getElementById('wallpaperMaskImageOpacityValue');
         const wallpaperMaskBackgroundControls = document.getElementById('wallpaperMaskBackgroundControls');
         const wallpaperMaskBackgroundModeInput = document.getElementById('wallpaperMaskBackgroundMode');
-        const wallpaperMaskSolidColorControl = document.getElementById('wallpaperMaskSolidColorControl');
+         const wallpaperMaskSolidColorControl = document.getElementById('wallpaperMaskSolidColorControl');
+         const wallpaperMaskGradientColorControl = document.getElementById('wallpaperMaskGradientColorControl');
+         const wallpaperMaskGradientColor1Input = document.getElementById('wallpaperMaskGradientColor1');
+         const wallpaperMaskGradientColor2Input = document.getElementById('wallpaperMaskGradientColor2');
         const wallpaperMaskBackgroundColorInput = document.getElementById('wallpaperMaskBackgroundColor');
         const imagePositionXInput = document.getElementById('imagePositionX');
         const imagePositionYInput = document.getElementById('imagePositionY');
@@ -3126,8 +3371,12 @@
                 '--design-background',
                 textMaskEnabled ? wallpaperMaskBackgroundColorInput.value : backgroundColorInput.value
             );
-            screenshotContainer.style.setProperty('--design-color-one', getTitleLayer().color1);
-            screenshotContainer.style.setProperty('--design-color-two', getTitleLayer().color2);
+                textMaskEnabled ? wallpaperMaskGradientColor1Input.value : backgroundGradientColor1Input.value
+            );
+            screenshotContainer.style.setProperty(
+                '--design-color-two',
+                textMaskEnabled ? wallpaperMaskGradientColor2Input.value : backgroundGradientColor2Input.value
+            );
             if (currentMode === 'banner' && background === 'transparent') {
                 backgroundModeInput.value = 'gradient';
                 screenshotContainer.dataset.background = 'gradient';
@@ -3136,6 +3385,8 @@
             wallpaperMaskImageOpacityControl.hidden = !textMaskEnabled;
             wallpaperMaskBackgroundControls.hidden = !textMaskEnabled;
             wallpaperMaskSolidColorControl.hidden = !textMaskEnabled || wallpaperMaskBackgroundModeInput.value !== 'solid';
+            wallpaperMaskGradientColorControl.hidden = !textMaskEnabled || wallpaperMaskBackgroundModeInput.value !== 'gradient';
+            backgroundGradientColorControl.hidden = !(currentMode !== 'behind' && backgroundModeInput.value === 'gradient');
             updateWallpaperMaskImageOpacity();
             updateBlendMode();
             updateWallpaperTextMaskPreview();
@@ -3191,6 +3442,8 @@
                 customFonts: customFonts.map((font) => Object.assign({}, font)),
                 backgroundMode: backgroundModeInput.value,
                 backgroundColor: backgroundColorInput.value,
+                backgroundGradientColor1: backgroundGradientColor1Input.value,
+                backgroundGradientColor2: backgroundGradientColor2Input.value,
                 tagline: subtitle ? subtitle.text : '',
                 layers: textLayers.map((layer) => Object.assign({}, layer)),
                 selectedLayerId: selectedLayerId,
@@ -3202,6 +3455,8 @@
                 wallpaperImageTextMask: wallpaperImageTextMaskInput.checked,
                 wallpaperMaskImageOpacity: wallpaperMaskImageOpacityInput.value,
                 wallpaperMaskBackgroundMode: wallpaperMaskBackgroundModeInput.value,
+                wallpaperMaskGradientColor1: wallpaperMaskGradientColor1Input.value,
+                wallpaperMaskGradientColor2: wallpaperMaskGradientColor2Input.value,
                 wallpaperMaskBackgroundColor: wallpaperMaskBackgroundColorInput.value,
                 wallpaperWidth: wallpaperSize.width,
                 wallpaperHeight: wallpaperSize.height,
@@ -3301,6 +3556,8 @@
                 blendModeSlider.value = state.blendMode;
                 backgroundModeInput.value = state.backgroundMode;
                 backgroundColorInput.value = state.backgroundColor;
+                backgroundGradientColor1Input.value = state.backgroundGradientColor1 || '#FFD700';
+                backgroundGradientColor2Input.value = state.backgroundGradientColor2 || '#00BFFF';
                 imagePositionXInput.value = state.imagePositionX;
                 imagePositionYInput.value = state.imagePositionY;
                 imageZoomInput.value = state.imageZoom;
@@ -3310,6 +3567,8 @@
                     : String(state.wallpaperMaskImageOpacity);
                 wallpaperMaskBackgroundModeInput.value = state.wallpaperMaskBackgroundMode || 'transparent';
                 wallpaperMaskBackgroundColorInput.value = state.wallpaperMaskBackgroundColor || '#172554';
+                wallpaperMaskGradientColor1Input.value = state.wallpaperMaskGradientColor1 || '#FFD700';
+                wallpaperMaskGradientColor2Input.value = state.wallpaperMaskGradientColor2 || '#00BFFF';
                 wallpaperSize = {
                     width: Number(state.wallpaperWidth) || getDeviceWallpaperSize().width,
                     height: Number(state.wallpaperHeight) || getDeviceWallpaperSize().height
@@ -4238,6 +4497,8 @@
                 customFonts: [],
                 backgroundMode: backgroundModeInput.options[0].value,
                 backgroundColor: backgroundColorInput.defaultValue,
+                backgroundGradientColor1: '#FFD700',
+                backgroundGradientColor2: '#00BFFF',
                 tagline: subtitle.text,
                 layers: layers,
                 selectedLayerId: title.id,
@@ -4248,6 +4509,8 @@
                 imageZoom: imageZoomInput.defaultValue,
                 wallpaperMaskImageOpacity: '100',
                 wallpaperMaskBackgroundMode: 'transparent',
+                wallpaperMaskGradientColor1: '#FFD700',
+                wallpaperMaskGradientColor2: '#00BFFF',
                 wallpaperMaskBackgroundColor: wallpaperMaskBackgroundColorInput.defaultValue,
                 wallpaperWidth: wallpaperSize.width,
                 wallpaperHeight: wallpaperSize.height,
@@ -5169,8 +5432,14 @@
                 hiddenCtx.fillRect(0, 0, previewWidth, previewHeight);
             } else if (background === 'gradient') {
                 const gradient = hiddenCtx.createLinearGradient(0, 0, previewWidth, previewHeight);
-                gradient.addColorStop(0, getTitleLayer().color1);
-                gradient.addColorStop(1, getTitleLayer().color2);
+                const c1 = currentMode === 'behind'
+                    ? (wallpaperImageTextMaskInput.checked ? wallpaperMaskGradientColor1Input.value : (getTitleLayer().color1))
+                    : backgroundGradientColor1Input.value;
+                const c2 = currentMode === 'behind'
+                    ? (wallpaperImageTextMaskInput.checked ? wallpaperMaskGradientColor2Input.value : (getTitleLayer().color2))
+                    : backgroundGradientColor2Input.value;
+                gradient.addColorStop(0, c1);
+                gradient.addColorStop(1, c2);
                 hiddenCtx.fillStyle = gradient;
                 hiddenCtx.fillRect(0, 0, previewWidth, previewHeight);
             } else if (background !== 'transparent' && background !== 'image') {
