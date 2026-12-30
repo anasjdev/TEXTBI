@@ -1917,6 +1917,7 @@
 
         .seo-copy table {
             width: 100%;
+            table-layout: fixed;
             margin: 16px 0 12px;
             border-collapse: collapse;
             font-size: 0.9rem;
@@ -1936,6 +1937,8 @@
             border: 1px solid rgba(255, 255, 255, 0.12);
             text-align: left;
             vertical-align: top;
+            overflow-wrap: anywhere;
+            word-break: break-word;
         }
 
         .seo-copy thead th {
@@ -3371,6 +3374,8 @@
                 '--design-background',
                 textMaskEnabled ? wallpaperMaskBackgroundColorInput.value : backgroundColorInput.value
             );
+            screenshotContainer.style.setProperty(
+                '--design-color-one',
                 textMaskEnabled ? wallpaperMaskGradientColor1Input.value : backgroundGradientColor1Input.value
             );
             screenshotContainer.style.setProperty(
@@ -4005,6 +4010,8 @@
 
             backgroundModeInput.addEventListener('change', updateCanvasBackground);
             backgroundColorInput.addEventListener('input', updateCanvasBackground);
+            backgroundGradientColor1Input.addEventListener('input', updateCanvasBackground);
+            backgroundGradientColor2Input.addEventListener('input', updateCanvasBackground);
             wallpaperImageTextMaskInput.addEventListener('change', () => {
                 updateCanvasBackground();
                 recordHistoryState();
@@ -4015,6 +4022,8 @@
                 recordHistoryState();
             });
             wallpaperMaskBackgroundColorInput.addEventListener('input', updateCanvasBackground);
+            wallpaperMaskGradientColor1Input.addEventListener('input', updateCanvasBackground);
+            wallpaperMaskGradientColor2Input.addEventListener('input', updateCanvasBackground);
             imagePositionXInput.addEventListener('input', updateImageFraming);
             imagePositionYInput.addEventListener('input', updateImageFraming);
             imageZoomInput.addEventListener('input', updateImageFraming);
