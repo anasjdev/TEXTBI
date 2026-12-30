@@ -28,16 +28,50 @@
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
-      "@type": "Article",
-      "headline": "YouTube Banner Size and Safe Area Guide",
-      "description": "A practical guide to YouTube banner dimensions, safe-area placement, and export checks.",
-      "url": "https://anasjdev.github.io/TEXTBI/guides/youtube-banner-size/",
-      "inLanguage": "en",
-      "publisher": {
-        "@type": "Organization",
-        "name": "Anas Interactive",
-        "url": "https://github.com/Anas-Interactive"
-      }
+      "@graph": [
+        {
+          "@type": "Article",
+          "@id": "https://anasjdev.github.io/TEXTBI/guides/youtube-banner-size/#article",
+          "headline": "YouTube Banner Size and Safe Area Guide",
+          "description": "A practical guide to YouTube banner dimensions, safe-area placement, and export checks.",
+          "url": "https://anasjdev.github.io/TEXTBI/guides/youtube-banner-size/",
+          "inLanguage": "en",
+          "dateModified": "2026-12-30",
+          "author": { "@id": "https://anasjdev.github.io/TEXTBI/#organization" },
+          "publisher": { "@id": "https://anasjdev.github.io/TEXTBI/#organization" }
+        },
+        {
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            { "@type": "ListItem", "position": 1, "name": "TextBI", "item": "https://anasjdev.github.io/TEXTBI/" },
+            { "@type": "ListItem", "position": 2, "name": "Design guides", "item": "https://anasjdev.github.io/TEXTBI/guides/" },
+            { "@type": "ListItem", "position": 3, "name": "YouTube banner size", "item": "https://anasjdev.github.io/TEXTBI/guides/youtube-banner-size/" }
+          ]
+        },
+        {
+          "@type": "FAQPage",
+          "mainEntity": [
+            { "@type": "Question", "name": "Is the 1546 × 423 safe area the full banner size?", "acceptedAnswer": { "@type": "Answer", "text": "No. It is the central area for important content inside the full 2560 × 1440 canvas. Background artwork can extend beyond it." } },
+            { "@type": "Question", "name": "Should I rely only on the editor guide?", "acceptedAnswer": { "@type": "Answer", "text": "Use the guide to compose the design, then check YouTube's current device previews before publishing because platform displays can change." } }
+          ]
+        },
+        {
+          "@type": "Organization",
+          "@id": "https://anasjdev.github.io/TEXTBI/#organization",
+          "name": "Anas Interactive",
+          "url": "https://anasjdev.github.io/TEXTBI/",
+          "logo": {
+            "@type": "ImageObject",
+            "url": "https://anasjdev.github.io/TEXTBI/icon.png",
+            "width": 2048,
+            "height": 2048
+          },
+          "sameAs": [
+            "https://github.com/Anas-Interactive",
+            "https://www.producthunt.com/products/textbi"
+          ]
+        }
+      ]
     }
     </script>
 </head>
@@ -53,6 +87,7 @@
         <main class="seo-content">
             <h1>YouTube banner size and safe area guide</h1>
             <p class="seo-lede">Build channel art at 2560 × 1440 pixels, keep names and calls to action inside the central safe area, and let decorative artwork extend toward the edges.</p>
+            <p class="seo-updated">Last updated December 30, 2026 · Maintained by Anas Interactive</p>
 
             <h2>Use the full banner canvas</h2>
             <p>TextBI exports YouTube banner artwork at 2560 × 1440 pixels. This gives the design enough resolution for large screens while preserving the proportions expected by YouTube's channel-art uploader.</p>
@@ -70,6 +105,15 @@
 
             <h2>Check the final PNG</h2>
             <p>After exporting, open the PNG at full size and inspect the title, subtitle, and logo. Confirm that no important detail is clipped and that the text remains readable at smaller sizes.</p>
+
+            <h2>Quick checklist</h2>
+            <ol class="quick-checklist">
+                <li>Start from the full 2560 × 1440 canvas, not a smaller preview size.</li>
+                <li>Keep the channel name, logo, tagline, and any essential link text inside 1546 × 423 pixels.</li>
+                <li>Leave decorative artwork free to extend toward the edges.</li>
+                <li>Check the text at the smallest preview size and on a phone before exporting.</li>
+                <li>Export PNG or JPEG, then review YouTube's current device previews before publishing.</li>
+            </ol>
 
             <h2>Common questions</h2>
             <h3>Is the 1546 × 423 safe area the full banner size?</h3>

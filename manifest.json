@@ -1,28 +1,24 @@
 {
+  "id": "./",
   "name": "TextBI — Free Online Wallpaper, Logo & YouTube Banner Maker",
   "short_name": "TextBI",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
   "orientation": "any",
   "background_color": "#111827",
   "theme_color": "#111827",
-  "description": "Design wallpapers, text logos, and YouTube banners in TextBI. Customize text and images, then export PNG or JPEG in your browser.",
+  "description": "Design wallpapers, text logos, and YouTube banners in TextBI. No sign-up or install. Customize text and images, then export PNG or JPEG in your browser.",
   "lang": "en",
   "dir": "ltr",
   "categories": ["design", "productivity", "photo"],
   "icons": [
     {
       "src": "icon.png",
-      "sizes": "192x192",
+      "sizes": "2048x2048",
       "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "icon.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any"
+      "purpose": "any maskable"
     },
     {
       "src": "favicon.svg",
@@ -38,6 +34,47 @@
       "type": "image/png",
       "form_factor": "wide",
       "label": "TextBI design studio preview"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Wallpaper maker",
+      "short_name": "Wallpaper",
+      "description": "Make a device wallpaper with text",
+      "url": "./?mode=wallpaper",
+      "icons": [
+        {
+          "src": "icon.png",
+          "sizes": "2048x2048",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Logo maker",
+      "short_name": "Logo",
+      "description": "Make a 1024 × 1024 text logo",
+      "url": "./?mode=logo",
+      "icons": [
+        {
+          "src": "icon.png",
+          "sizes": "2048x2048",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "YouTube banner maker",
+      "short_name": "Banner",
+      "description": "Make a 2560 × 1440 YouTube banner",
+      "url": "./?mode=banner",
+      "icons": [
+        {
+          "src": "icon.png",
+          "sizes": "2048x2048",
+          "type": "image/png"
+        }
+      ]
     }
   ],
   "related_applications": [],

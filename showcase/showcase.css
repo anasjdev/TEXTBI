@@ -565,6 +565,14 @@ figure {
     gap: 18px;
 }
 
+.samples-grid[hidden] {
+    display: none;
+}
+
+.sample-card[hidden] {
+    display: none;
+}
+
 .sample-card {
     display: flex;
     flex-direction: column;

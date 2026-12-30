@@ -27,16 +27,56 @@
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
-      "@type": "Article",
-      "headline": "How to Put an Image Inside Text",
-      "description": "A practical guide to filling wallpaper text with a photo and setting its opacity and outside background.",
-      "inLanguage": "en",
-      "mainEntityOfPage": "https://anasjdev.github.io/TEXTBI/guides/image-filled-text/",
-      "publisher": {
-        "@type": "Organization",
-        "name": "Anas Interactive",
-        "url": "https://anasjdev.github.io/TEXTBI/"
-      }
+      "@graph": [
+        {
+          "@type": "Article",
+          "@id": "https://anasjdev.github.io/TEXTBI/guides/image-filled-text/#article",
+          "headline": "How to Put an Image Inside Text",
+          "description": "A practical guide to filling wallpaper text with a photo and setting its opacity and outside background.",
+          "url": "https://anasjdev.github.io/TEXTBI/guides/image-filled-text/",
+          "inLanguage": "en",
+          "dateModified": "2026-12-30",
+          "image": {
+            "@type": "ImageObject",
+            "url": "https://anasjdev.github.io/TEXTBI/assets/examples/textbi-image-filled-dream.png",
+            "width": 1920,
+            "height": 1080
+          },
+          "author": { "@id": "https://anasjdev.github.io/TEXTBI/#organization" },
+          "publisher": { "@id": "https://anasjdev.github.io/TEXTBI/#organization" }
+        },
+        {
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            { "@type": "ListItem", "position": 1, "name": "TextBI", "item": "https://anasjdev.github.io/TEXTBI/" },
+            { "@type": "ListItem", "position": 2, "name": "Design guides", "item": "https://anasjdev.github.io/TEXTBI/guides/" },
+            { "@type": "ListItem", "position": 3, "name": "Image-filled text", "item": "https://anasjdev.github.io/TEXTBI/guides/image-filled-text/" }
+          ]
+        },
+        {
+          "@type": "FAQPage",
+          "mainEntity": [
+            { "@type": "Question", "name": "Does JPEG keep the transparent area?", "acceptedAnswer": { "@type": "Answer", "text": "No. JPEG has no transparency support. Export a PNG when the outside of the letters must remain transparent." } },
+            { "@type": "Question", "name": "Does the image-filled text tool change the output size?", "acceptedAnswer": { "@type": "Answer", "text": "It uses the same detected device wallpaper dimensions shown by the canvas caption and export preview." } }
+          ]
+        },
+        {
+          "@type": "Organization",
+          "@id": "https://anasjdev.github.io/TEXTBI/#organization",
+          "name": "Anas Interactive",
+          "url": "https://anasjdev.github.io/TEXTBI/",
+          "logo": {
+            "@type": "ImageObject",
+            "url": "https://anasjdev.github.io/TEXTBI/icon.png",
+            "width": 2048,
+            "height": 2048
+          },
+          "sameAs": [
+            "https://github.com/Anas-Interactive",
+            "https://www.producthunt.com/products/textbi"
+          ]
+        }
+      ]
     }
     </script>
 </head>
@@ -52,6 +92,7 @@
         <main class="seo-content">
             <h1>How to put an image inside text</h1>
             <p class="seo-lede">Fill large letters with a photo, then choose a transparent, solid-color, or gradient background outside the text.</p>
+            <p class="seo-updated">Last updated December 30, 2026 · Maintained by Anas Interactive</p>
             <a class="seo-cta" href="../../index.html?mode=wallpaper#main-content">Open the image-filled text tool</a>
             <figure class="seo-example">
                 <img src="../../assets/examples/textbi-image-filled-dream.png" width="1920" height="1080" loading="lazy" decoding="async" alt="TextBI image-filled text example with a landscape photo clipped inside the word DREAM.">
@@ -71,6 +112,15 @@
 
             <h2>Image-filled text is not background removal</h2>
             <p>This feature clips the selected photo to the text shape. It does not identify a person or object in a photo, remove a background, or place text behind a subject. For a layered text-and-photo blend instead, open the <a href="../../text-behind-image/index.html">text-behind-image editor</a>.</p>
+
+            <h2>Quick checklist</h2>
+            <ol class="quick-checklist">
+                <li>Enable "Show the image only inside the text" in Wallpaper mode.</li>
+                <li>Adjust image opacity inside the letters.</li>
+                <li>Choose Transparent, Solid color, or Text color gradient outside the text.</li>
+                <li>Reposition or zoom the image to put its most interesting area inside the title.</li>
+                <li>Export as PNG to preserve transparency; JPEG has no transparency.</li>
+            </ol>
 
             <h2>Common questions</h2>
             <h3>Does JPEG keep the transparent area?</h3>

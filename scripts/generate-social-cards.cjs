@@ -2,180 +2,321 @@ const { chromium } = require('playwright');
 const path = require('path');
 const fs = require('fs');
 
-const outDir = path.join(__dirname, 'social-cards');
-fs.mkdirSync(outDir, { recursive: true });
+const outDir = path.resolve(__dirname, '..');
 
-const bg = 'radial-gradient(circle at 18% 8%, #1d4ed8 0%, #111827 42%, #05070d 78%)';
-const accent = '#FFD700';
-const cyan = '#00BFFF';
-
-const card = (kind, title, subtitle) => `
-<!DOCTYPE html>
-<html><head><meta charset="UTF-8">
+const card = (c) => `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${c.label}</title>
 <style>
-  * { margin:0; padding:0; box-sizing:border-box; }
-  html,body { width:${kind.width}px; height:${kind.height}px; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: ${c.w}px; height: ${c.h}px; }
   body {
-    background: ${bg};
-    font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    background:
+      radial-gradient(ellipse at 18% 0%, #1c3154 0%, #111827 46%, #0b1020 100%),
+      #0b1020;
     color: #fff;
+    font-family: "Segoe UI", "Segoe UI Semibold", Arial, sans-serif;
     position: relative;
     overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: geometricPrecision;
   }
   .glow {
-    position:absolute; inset:0;
+    position: absolute;
+    inset: 0;
     background:
-      radial-gradient(600px 420px at 82% 12%, rgba(0,191,255,.28), transparent 65%),
-      radial-gradient(500px 500px at 8% 92%, rgba(255,215,0,.16), transparent 70%);
+      radial-gradient(760px 560px at 86% 4%, rgba(0, 191, 255, 0.24), transparent 62%),
+      radial-gradient(680px 680px at 2% 98%, rgba(255, 215, 0, 0.16), transparent 70%);
   }
   .grid {
-    position:absolute; inset:0;
-    background-image: linear-gradient(rgba(255,255,255,.045) 1px, transparent 1px),
-                      linear-gradient(90deg, rgba(255,255,255,.045) 1px, transparent 1px);
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
     background-size: 48px 48px;
-    mask-image: radial-gradient(circle at 50% 45%, #000 30%, transparent 78%);
+    -webkit-mask-image: radial-gradient(circle at 50% 42%, #000 18%, transparent 72%);
+    mask-image: radial-gradient(circle at 50% 42%, #000 18%, transparent 72%);
   }
-  .content {
-    position:relative; z-index:2;
-    height:100%;
-    display:flex; flex-direction:column;
-    justify-content:space-between;
-    padding:${kind.pad};
+  .card {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    height: 100%;
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    padding: ${c.padY}px ${c.padX}px ${c.padY - 6}px;
   }
   .brand {
-    display:flex; align-items:center; gap:14px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
   }
-  .mark {
-    width:${kind.mark}px; height:${kind.mark}px;
-    border-radius:${Math.round(kind.mark*0.26)}px;
-    background:linear-gradient(145deg, ${accent}, #ff9d00);
-    box-shadow:0 0 34px rgba(255,215,0,.55);
-    display:flex; align-items:center; justify-content:center;
-    font-size:${Math.round(kind.mark*0.52)}px; font-weight:900; color:#111827;
-    letter-spacing:-2px;
+  .wordmark {
+    font-size: ${c.brand}px;
+    font-weight: 900;
+    line-height: 1;
+    letter-spacing: 0.04em;
   }
-  .brand-name {
-    font-weight:900; letter-spacing:.04em; font-size:${kind.brandSize}px;
-    color:#fff; line-height:1;
-  }
+  .wordmark .text { color: #FFD700; text-shadow: 0 0 20px rgba(255, 215, 0, 0.35); }
+  .wordmark .bi { color: #00BFFF; text-shadow: 0 0 20px rgba(0, 191, 255, 0.35); }
   .brand-sub {
-    margin-top:6px; font-size:${kind.brandSub}px; letter-spacing:.18em;
-    text-transform:uppercase; color:#9db1cc; font-weight:600;
+    font-size: ${c.brandSub}px;
+    font-weight: 700;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: #93a4bd;
   }
+  .main {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    min-height: 0;
+  }
+  .main > * { flex-shrink: 0; }
   .badge {
-    display:inline-flex; align-items:center; gap:8px;
-    padding:9px 16px; border-radius:999px;
-    background:rgba(255,215,0,.12);
-    border:1px solid rgba(255,215,0,.45);
-    color:#ffe98a; font-size:${kind.badge}px; font-weight:750;
-    letter-spacing:.06em;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    align-self: flex-start;
+    padding: 10px 18px;
+    border-radius: 999px;
+    background: rgba(255, 215, 0, 0.12);
+    border: 1px solid rgba(255, 215, 0, 0.45);
+    color: #ffe98a;
+    font-size: ${c.badge}px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
   }
-  .badge .dot { width:9px; height:9px; border-radius:50%; background:#34d399; box-shadow:0 0 10px #34d399; }
-  .main h1 {
-    font-size:${kind.title}px; font-weight:900; line-height:.98;
-    letter-spacing:-.02em;
-    text-shadow:0 18px 40px rgba(0,0,0,.55);
-    max-width:${kind.maxTitle}px;
+  .badge .dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #34d399;
+    box-shadow: 0 0 10px rgba(52, 211, 153, 0.8);
   }
-  .main h1 .hl {
-    background:linear-gradient(100deg, ${accent}, #ffc247 60%, #ffb703);
-    -webkit-background-clip:text; background-clip:text; color:transparent;
+  h1 {
+    margin-top: ${c.titleGap}px;
+    font-size: ${c.titleSize}px;
+    font-weight: 900;
+    line-height: 1;
+    letter-spacing: -0.025em;
+    max-width: ${c.maxTitle}px;
+    text-shadow: 0 22px 48px rgba(0, 0, 0, 0.6);
   }
-  .main p {
-    margin-top:${kind.gap}px;
-    font-size:${kind.sub}px; line-height:1.42;
-    color:#b9c6da; max-width:${kind.maxSub}px; font-weight:500;
+  h1 .hl {
+    background: linear-gradient(95deg, #FFD700 0%, #00BFFF 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
   }
-  .tools {
-    display:flex; gap:${kind.toolGap}px; flex-wrap:wrap;
-  }
-  .tool {
-    padding:11px 16px; border-radius:12px;
-    background:rgba(255,255,255,.07);
-    border:1px solid rgba(255,255,255,.16);
-    font-size:${kind.tool}px; font-weight:700; color:#dbe4f0;
-    backdrop-filter: blur(6px);
+  .sub {
+    margin-top: ${c.subGap}px;
+    font-size: ${c.sub}px;
+    font-weight: 500;
+    line-height: 1.45;
+    color: #cbd5e1;
+    max-width: ${c.maxSub}px;
   }
   .foot {
-    display:flex; justify-content:space-between; align-items:flex-end;
-    border-top:1px solid rgba(255,255,255,.12);
-    padding-top:${kind.footPad}px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 32px;
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+    padding-top: ${c.footPad}px;
   }
+  .foot > * { flex-shrink: 0; }
+  .foot.stack {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 18px;
+  }
+  .foot.stack .meta { text-align: left; }
+  .tools {
+    display: flex;
+    flex-wrap: wrap;
+    gap: ${c.toolGap}px;
+  }
+  .tool {
+    padding: 11px 16px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.07);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    font-size: ${c.tool}px;
+    font-weight: 700;
+    color: #dbe4f0;
+    white-space: nowrap;
+  }
+  .meta { text-align: right; }
   .url {
-    font-size:${kind.url}px; font-weight:800; color:#fff; letter-spacing:.01em;
+    font-size: ${c.url}px;
+    font-weight: 900;
+    letter-spacing: 0.01em;
+    color: #fff;
   }
-  .url span { color:#7f8ea6; font-weight:600; }
+  .url span { color: #7f8ea6; font-weight: 700; }
   .free {
-    font-size:${kind.free}px; font-weight:750; color:#9db1cc;
-    letter-spacing:.08em; text-transform:uppercase;
+    margin-top: 8px;
+    font-size: ${c.free}px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #9db1cc;
   }
   .bar {
-    position:absolute; left:0; right:0; bottom:0; height:8px;
-    background:linear-gradient(90deg, ${cyan}, ${accent} 60%, #ff9d00);
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 8px;
+    background: linear-gradient(90deg, #FFD700 0%, #00BFFF 100%);
   }
-</style></head>
+</style>
+</head>
 <body>
   <div class="glow"></div>
   <div class="grid"></div>
-  <div class="content">
+  <main class="card">
     <div class="brand">
-      <div class="mark">T</div>
-      <div>
-        <div class="brand-name">TextBI</div>
-        <div class="brand-sub">Free design studio</div>
-      </div>
+      <div class="wordmark"><span class="text">TEXT</span><span class="bi">BI</span></div>
+      <div class="brand-sub">Free design studio</div>
     </div>
     <div class="main">
       <div class="badge"><span class="dot"></span>No watermark · No login · Private</div>
-      <h1>${title}</h1>
-      <p>${subtitle}</p>
+      <h1>${c.title}</h1>
+      <p class="sub">${c.subtitle}</p>
     </div>
-    <div class="foot">
-      <div>
-        <div class="tools">
-          <div class="tool">YouTube banner</div>
-          <div class="tool">Text logo</div>
-          <div class="tool">Wallpapers</div>
-        </div>
+    <div class="foot${c.footStack ? ' stack' : ''}">
+      <div class="tools">
+        <div class="tool">Wallpaper</div>
+        <div class="tool">Logo</div>
+        <div class="tool">YouTube banner</div>
       </div>
-      <div style="text-align:right">
-        <div class="url">anasjdev.github.io/<span>/TEXTBI</span></div>
+      <div class="meta">
+        <div class="url">anasjdev.github.io<span>/TEXTBI</span></div>
         <div class="free">100% free · Instant export</div>
       </div>
     </div>
-  </div>
+  </main>
   <div class="bar"></div>
-</body></html>`;
+</body>
+</html>`;
 
 const cards = [
   {
-    name: 'og-1200x630',
-    kind: { width: 1200, height: 630, pad: '34px 44px 26px', mark: 74, brandSize: 34, brandSub: 13, badge: 15, title: 74, gap: 18, sub: 24, maxTitle: 980, maxSub: 900, toolGap: 10, tool: 17, footPad: 18, url: 25, free: 14 },
-    title: 'Make <span class="hl">stunning</span> graphics<br/>in your browser',
-    subtitle: 'YouTube banners, text logos, and custom wallpapers — no watermark, no account, no uploads. Instant PNG/JPEG export.'
+    label: 'TextBI — social card (Open Graph)',
+    name: 'social-card.png',
+    w: 1200, h: 630,
+    padY: 38, padX: 52,
+    brand: 36, brandSub: 12,
+    badge: 16,
+    titleSize: 76, titleGap: 24,
+    sub: 25, subGap: 22,
+    maxTitle: 1040, maxSub: 960,
+    tool: 18, toolGap: 12,
+    footPad: 20, url: 28, free: 14,
+    footStack: false,
+    title: 'Make <span class="hl">stunning</span> graphics<br>in your browser',
+    subtitle: 'YouTube banners, text logos, and wallpapers — no watermark, no account, no uploads. Instant PNG or JPEG export.'
   },
   {
-    name: 'twitter-1200x600',
-    kind: { width: 1200, height: 600, pad: '32px 40px 24px', mark: 66, brandSize: 30, brandSub: 12, badge: 14, title: 66, gap: 16, sub: 22, maxTitle: 1000, maxSub: 920, toolGap: 10, tool: 16, footPad: 16, url: 24, free: 13 },
-    title: 'Free banner, logo &<br/>wallpaper maker',
+    label: 'TextBI — Twitter card',
+    name: 'twitter-card.png',
+    w: 1200, h: 600,
+    padY: 34, padX: 48,
+    brand: 32, brandSub: 11,
+    badge: 15,
+    titleSize: 68, titleGap: 20,
+    sub: 23, subGap: 18,
+    maxTitle: 1060, maxSub: 980,
+    tool: 17, toolGap: 10,
+    footPad: 18, url: 26, free: 13,
+    footStack: false,
+    title: '<span class="hl">Free</span> banner, logo<br>&amp; wallpaper maker',
     subtitle: 'TextBI is a privacy-first studio. Design with text and images, export losslessly — everything stays on your device.'
   },
   {
-    name: 'ig-1080x1080',
-    kind: { width: 1080, height: 1080, pad: '40px 48px 32px', mark: 86, brandSize: 40, brandSub: 15, badge: 17, title: 84, gap: 22, sub: 30, maxTitle: 940, maxSub: 900, toolGap: 12, tool: 20, footPad: 22, url: 30, free: 16 },
-    title: 'Your creative<br/>studio,<br/><span class="hl">free</span> forever',
-    subtitle: 'YouTube banners, text logos, and wallpapers. Create, preview, and export at high resolution — zero friction.'
+    label: 'TextBI — Instagram card',
+    name: 'instagram-card.png',
+    w: 1080, h: 1080,
+    padY: 64, padX: 72,
+    brand: 42, brandSub: 15,
+    badge: 19,
+    titleSize: 94, titleGap: 30,
+    sub: 33, subGap: 30,
+    maxTitle: 960, maxSub: 940,
+    tool: 22, toolGap: 16,
+    footPad: 28, url: 38, free: 19,
+    footStack: true,
+    title: 'Your creative<br>studio,<br><span class="hl">free</span> forever',
+    subtitle: 'Create, preview, and export high-resolution wallpapers, logos, and banners. Zero friction, zero account.'
   }
 ];
 
 (async () => {
   const browser = await chromium.launch();
-  for (const c of cards) {
-    const page = await browser.newPage({ viewport: { width: c.kind.width, height: c.kind.height } });
-    await page.setContent(card(c), { waitUntil: 'networkidle' });
-    await page.screenshot({ path: path.join(outDir, c.name + '.png') });
-    await page.close();
-    console.log('rendered', c.name);
+  try {
+    for (const c of cards) {
+      const page = await browser.newPage({
+        viewport: { width: c.w, height: c.h },
+        deviceScaleFactor: 1
+      });
+      await page.setContent(card(c), { waitUntil: 'load' });
+      await page.evaluate(() => document.fonts.ready);
+      const issues = await page.evaluate((expectedTitleSize) => {
+        const out = [];
+        const h1 = document.querySelector('h1');
+        if (Math.round(parseFloat(getComputedStyle(h1).fontSize)) !== expectedTitleSize) {
+          out.push(`headline font size ${getComputedStyle(h1).fontSize}, expected ${expectedTitleSize}px`);
+        }
+        if (getComputedStyle(document.querySelector('.wordmark .text')).color !== 'rgb(255, 215, 0)') out.push('TEXT color mismatch');
+        if (getComputedStyle(document.querySelector('.wordmark .bi')).color !== 'rgb(0, 191, 255)') out.push('BI color mismatch');
+        const hl = document.querySelector('h1 .hl');
+        if (hl && getComputedStyle(hl).color !== 'rgba(0, 0, 0, 0)') out.push('headline highlight gradient missing');
+        const vw = document.documentElement.clientWidth;
+        const vh = document.documentElement.clientHeight;
+        if (document.documentElement.scrollWidth > vw + 1) out.push('horizontal page overflow');
+        if (document.documentElement.scrollHeight > vh + 1) out.push('vertical page overflow');
+        for (const el of document.querySelectorAll('body *')) {
+          const r = el.getBoundingClientRect();
+          if (r.width <= 0 || r.height <= 0) continue;
+          if (r.left < -1 || r.top < -1 || r.right > vw + 1 || r.bottom > vh + 1) {
+            out.push(`${el.className || el.tagName} outside viewport`);
+          }
+        }
+        for (const el of document.querySelectorAll('.badge, .tool, .url, .free, .brand-sub')) {
+          if (el.scrollWidth > el.clientWidth + 1) out.push(`${el.tagName}.${el.className} horizontally clipped`);
+        }
+        const badge = document.querySelector('.badge').getBoundingClientRect();
+        const headline = document.querySelector('h1').getBoundingClientRect();
+        const sub = document.querySelector('.sub').getBoundingClientRect();
+        const foot = document.querySelector('.foot').getBoundingClientRect();
+        if (headline.top < badge.bottom - 1) out.push('headline overlaps badge');
+        if (sub.top < headline.bottom - 1) out.push('subtitle overlaps headline');
+        if (sub.bottom > foot.top - 1) out.push('subtitle overlaps footer');
+        if (foot.bottom > vh - 8) out.push('footer overlaps bottom bar');
+        return out;
+      }, c.titleSize);
+      if (issues.length) throw new Error(`${c.name}: ${issues.join('; ')}`);
+      const png = await page.screenshot({ type: 'png' });
+      fs.writeFileSync(path.join(outDir, c.name), png);
+      const written = fs.readFileSync(path.join(outDir, c.name));
+      if (written.readUInt32BE(16) !== c.w || written.readUInt32BE(20) !== c.h) {
+        throw new Error(`${c.name}: expected ${c.w}x${c.h}, got ${written.readUInt32BE(16)}x${written.readUInt32BE(20)}`);
+      }
+      await page.close();
+      console.log(`${c.name} ${c.w}x${c.h} ${(png.length / 1024).toFixed(0)}KB`);
+    }
+  } finally {
+    await browser.close();
   }
-  await browser.close();
-})();
+})().catch((error) => {
+  console.error(error.message || error);
+  process.exitCode = 1;
+});

@@ -28,16 +28,50 @@
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
-      "@type": "Article",
-      "headline": "Text Behind Image Design Tips",
-      "description": "A practical guide to readable text-and-photo layering, blend modes, and export checks.",
-      "url": "https://anasjdev.github.io/TEXTBI/guides/text-behind-image/",
-      "inLanguage": "en",
-      "publisher": {
-        "@type": "Organization",
-        "name": "Anas Interactive",
-        "url": "https://github.com/Anas-Interactive"
-      }
+      "@graph": [
+        {
+          "@type": "Article",
+          "@id": "https://anasjdev.github.io/TEXTBI/guides/text-behind-image/#article",
+          "headline": "Text Behind Image Design Tips",
+          "description": "A practical guide to readable text-and-photo layering, blend modes, and export checks.",
+          "url": "https://anasjdev.github.io/TEXTBI/guides/text-behind-image/",
+          "inLanguage": "en",
+          "dateModified": "2026-12-30",
+          "author": { "@id": "https://anasjdev.github.io/TEXTBI/#organization" },
+          "publisher": { "@id": "https://anasjdev.github.io/TEXTBI/#organization" }
+        },
+        {
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            { "@type": "ListItem", "position": 1, "name": "TextBI", "item": "https://anasjdev.github.io/TEXTBI/" },
+            { "@type": "ListItem", "position": 2, "name": "Design guides", "item": "https://anasjdev.github.io/TEXTBI/guides/" },
+            { "@type": "ListItem", "position": 3, "name": "Text behind image", "item": "https://anasjdev.github.io/TEXTBI/guides/text-behind-image/" }
+          ]
+        },
+        {
+          "@type": "FAQPage",
+          "mainEntity": [
+            { "@type": "Question", "name": "Does this effect automatically mask a person in front of the text?", "acceptedAnswer": { "@type": "Answer", "text": "No. The editor blends text and a photo but does not detect or separate people and objects." } },
+            { "@type": "Question", "name": "Can I keep the area outside text transparent?", "acceptedAnswer": { "@type": "Answer", "text": "Use the separate image-filled text option in Wallpaper mode and export PNG. This clips the selected image to the letters; it is not the same as the text-and-photo blend effect." } }
+          ]
+        },
+        {
+          "@type": "Organization",
+          "@id": "https://anasjdev.github.io/TEXTBI/#organization",
+          "name": "Anas Interactive",
+          "url": "https://anasjdev.github.io/TEXTBI/",
+          "logo": {
+            "@type": "ImageObject",
+            "url": "https://anasjdev.github.io/TEXTBI/icon.png",
+            "width": 2048,
+            "height": 2048
+          },
+          "sameAs": [
+            "https://github.com/Anas-Interactive",
+            "https://www.producthunt.com/products/textbi"
+          ]
+        }
+      ]
     }
     </script>
 </head>
@@ -53,6 +87,7 @@
         <main class="seo-content">
             <h1>Text-behind-image design tips</h1>
             <p class="seo-lede">A strong text-and-photo composition gives the lettering a clear role, keeps the image understandable, and uses blend settings to support the scene rather than hide it.</p>
+            <p class="seo-updated">Last updated December 30, 2026 · Maintained by Anas Interactive</p>
 
             <h2>Start with a photo that has usable space</h2>
             <p>Choose an image with a relatively calm area for the title. A busy background can make large text difficult to read even when the color contrast is strong. Landscape photos with a clean sky, water, or distant area often give the lettering enough room.</p>
@@ -70,6 +105,15 @@
 
             <h2>Review the export at full size</h2>
             <p>Wallpaper mode uses the device resolution detected by the browser and caps the longest output edge at 8192 pixels. The canvas caption and export preview show the actual dimensions; they are not fixed at 1200 × 720. Check the preview for clipped letters, low contrast, or an overly dominant photo, then choose PNG or JPEG before downloading.</p>
+
+            <h2>Quick checklist</h2>
+            <ol class="quick-checklist">
+                <li>Choose a photo with a calm area for the title.</li>
+                <li>Keep the title short and pick a heavy or simple font deliberately.</li>
+                <li>Try Normal, Multiply, Screen, Overlay, and Hard Light at the same size and position.</li>
+                <li>Adjust text size before adding effects.</li>
+                <li>Export PNG or JPEG and check the caption for the real dimensions.</li>
+            </ol>
 
             <h2>Common questions</h2>
             <h3>Does this effect automatically mask a person in front of the text?</h3>

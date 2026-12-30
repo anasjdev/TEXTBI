@@ -53,7 +53,7 @@ TextBI has separate, useful landing pages for YouTube banners, text logos, and t
 
 After publishing SEO changes, submit the sitemap to Google Search Console and Bing Webmaster Tools, request indexing for the canonical home page and landing pages, and verify the pages in URL Inspection or Bing's URL Inspection tool. TextBI also publishes an IndexNow key and submits canonical URLs when this repository is updated. Search engines decide indexing and ranking independently; no sitemap submission, IndexNow notification, or metadata change guarantees inclusion or a position.
 
-The site includes Google Search Console verification metadata, Open Graph and large-image Twitter social cards using `social-card.png`, structured data, and a sitemap. Its canonical URLs use:
+The site includes Google Search Console verification metadata, Open Graph and large-image Twitter social cards using `social-card.png`, structured data, and a sitemap. The most recent SEO pass added a static 60-sample index to the showcase page, breadcrumb and FAQ structured data across pages, expanded home-page FAQs and metadata, manifest shortcuts and correct icon sizes, an image sitemap, and last-updated dates on the guides. Its canonical URLs use:
 
 `https://anasjdev.github.io/TEXTBI/`
 

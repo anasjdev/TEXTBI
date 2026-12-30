@@ -3,7 +3,8 @@
   "private": true,
   "scripts": {
     "test": "playwright test",
-    "showcase:generate": "node scripts/generate-showcase.cjs"
+    "showcase:generate": "node scripts/generate-showcase.cjs",
+    "cards:generate": "node scripts/generate-social-cards.cjs"
   },
   "devDependencies": {
     "@playwright/test": "^1.66.1"
