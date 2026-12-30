@@ -5,8 +5,8 @@
     const search = document.getElementById('sampleSearch');
     const formatFilter = document.getElementById('sampleFormatFilter');
     const filterButtons = Array.from(document.querySelectorAll('.filter-button'));
-    const cards = Array.from(grid.querySelectorAll('.sample-card'));
-    const totalCount = cards.length;
+    const allCards = Array.from(grid.querySelectorAll('.sample-card'));
+    const totalCount = allCards.length;
     let activeCategory = 'all';
 
     function matches(card) {
@@ -18,15 +18,11 @@
     }
 
     function render() {
-        let visible = 0;
-        cards.forEach((card) => {
-            const show = matches(card);
-            card.hidden = !show;
-            if (show) visible += 1;
-        });
-        count.textContent = `Showing ${visible} of ${totalCount} design samples`;
-        emptyState.hidden = visible > 0;
-        grid.hidden = visible === 0;
+        const visibleCards = allCards.filter(matches);
+        grid.replaceChildren(...visibleCards);
+        count.textContent = `Showing ${visibleCards.length} of ${totalCount} design samples`;
+        emptyState.hidden = visibleCards.length > 0;
+        grid.hidden = visibleCards.length === 0;
     }
 
     filterButtons.forEach((button) => {
