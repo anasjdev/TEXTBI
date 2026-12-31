@@ -152,3 +152,6 @@ a:focus-visible {
         padding: 24px 20px;
     }
 }
+
+/* font-display swap for CWV */
+@font-face { font-family: 'Segoe UI'; font-display: swap; }

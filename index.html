@@ -34,7 +34,7 @@
     <meta name="twitter:image:alt" content="TextBI free browser design tools for wallpapers, logos, and YouTube banners.">
     <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
     <link rel="preconnect" href="https://images.unsplash.com" crossorigin>
-    <title>TextBI — Free Online Wallpaper, Text Logo &amp; YouTube Banner Maker</title>
+    <title>Free YouTube Banner, Logo & Wallpaper Maker | TextBI</title>
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -126,7 +126,10 @@
       ]
     }
     </script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script type="application/ld+json">
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"TextBI","applicationCategory":"DesignApplication","applicationSubCategory":"GraphicDesign","operatingSystem":"Web Browser","browserRequirements":"Requires a modern web browser with JavaScript enabled.","softwareVersion":"1.0","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD","availability":"https://schema.org/InStock"},"description":"Design wallpapers, text logos, and YouTube banners in your browser. No sign-up or install. Customize text and images, then export PNG or JPEG.","featureList":["YouTube banner maker with 2560x1440 canvas and safe-area preview","Text logo maker with 1024x1024 canvas and transparent PNG export","Wallpaper maker using the device's physical screen resolution","Custom fonts, colors, and image backgrounds","Browser-based editing with local image uploads"],"image":"https://anasjdev.github.io/TEXTBI/social-card.png","url":"https://anasjdev.github.io/TEXTBI/","publisher":{"@type":"Organization","name":"Anas Interactive","url":"https://anasjdev.github.io/TEXTBI/"}}
+</script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         * {
             margin: 0;
@@ -1978,6 +1981,24 @@
                 animation-iteration-count: 1 !important;
             }
         }
+        /* Mobile native layout */
+        @media (max-width: 768px) {
+            html { -webkit-text-size-adjust: 100%; }
+            body { padding: 12px; padding-bottom: calc(12px + env(safe-area-inset-bottom)); }
+            .workspace-grid { grid-template-columns: 1fr; gap: 12px; }
+            .preview-column { max-width: 100%; position: static; }
+            .controls { grid-template-columns: 1fr; gap: 10px; }
+            .btn, button, input, select, textarea { min-height: 44px; font-size: 16px; }
+            .editor-toolbar { flex-wrap: wrap; gap: 6px; }
+            .modal, .popup { width: 100vw; max-width: 100vw; }
+            img, canvas { max-width: 100%; height: auto; }
+        }
+        @media (max-width: 480px) {
+            body { padding: 8px; }
+            .logo { font-size: 1.8rem; }
+            h1 { font-size: 1.3rem; }
+        }
+
     </style>
 </head>
 <body>
