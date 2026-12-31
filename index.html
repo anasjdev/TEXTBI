@@ -5638,5 +5638,19 @@
         init();
         
     </script>
+<script>
+(function(){
+  var p = new URLSearchParams(location.search);
+  var mode = p.get('mode');
+  if (mode) {
+    var tab = document.querySelector('.mode-tab[data-mode="' + mode + '"]');
+    if (tab) { tab.click(); }
+  }
+  var style = p.get('style');
+  if (style) { sessionStorage.setItem('textbi_style', style); }
+  var sample = p.get('sample');
+  if (sample) { sessionStorage.setItem('textbi_sample', sample); }
+})();
+</script>
 </body>
 </html>
