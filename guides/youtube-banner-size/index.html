@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="Learn the 2560 × 1440 YouTube banner size, the 1546 × 423 safe area, and how to keep text visible across devices.">
+    <meta name="description" content="Learn YouTube's 2560 × 1440 banner recommendation and how its published minimum safe area scales to about 1544 × 423 pixels.">
     <meta name="robots" content="index,follow,max-image-preview:large">
     <link rel="canonical" href="https://anasjdev.github.io/TEXTBI/guides/youtube-banner-size/">
     <link rel="sitemap" type="application/xml" title="TextBI sitemap" href="../../sitemap.xml">
@@ -12,7 +12,7 @@
     <meta property="og:type" content="article">
     <meta property="og:site_name" content="TextBI">
     <meta property="og:title" content="YouTube Banner Size and Safe Area Guide | TextBI">
-    <meta property="og:description" content="Use the 2560 × 1440 banner canvas and keep important text inside the 1546 × 423 safe area.">
+    <meta property="og:description" content="Use the 2560 × 1440 banner canvas and a central guide scaled from YouTube's published minimum safe-area dimensions.">
     <meta property="og:url" content="https://anasjdev.github.io/TEXTBI/guides/youtube-banner-size/">
     <meta property="og:image" content="https://anasjdev.github.io/TEXTBI/social-card.png">
     <meta property="og:image:width" content="1200">
@@ -20,7 +20,7 @@
     <meta property="og:image:alt" content="TextBI free browser design tools for wallpapers, logos, and YouTube banners.">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="YouTube Banner Size and Safe Area Guide | TextBI">
-    <meta name="twitter:description" content="Use the 2560 × 1440 banner canvas and keep important text inside the 1546 × 423 safe area.">
+    <meta name="twitter:description" content="Use the 2560 × 1440 banner canvas and a central guide scaled from YouTube's published minimum safe-area dimensions.">
     <meta name="twitter:image" content="https://anasjdev.github.io/TEXTBI/social-card.png">
     <meta name="twitter:image:alt" content="TextBI free browser design tools for wallpapers, logos, and YouTube banners.">
     <title>YouTube Banner Size & Safe Area Guide | TextBI</title>
@@ -51,7 +51,7 @@
         {
           "@type": "FAQPage",
           "mainEntity": [
-            { "@type": "Question", "name": "Is the 1546 × 423 safe area the full banner size?", "acceptedAnswer": { "@type": "Answer", "text": "No. It is the central area for important content inside the full 2560 × 1440 canvas. Background artwork can extend beyond it." } },
+            { "@type": "Question", "name": "How large is the safe area on a 2560 × 1440 banner?", "acceptedAnswer": { "@type": "Answer", "text": "YouTube publishes a 1235 × 338 pixel safe area at its 2048 × 1152 minimum upload size. Scaling those proportions by 1.25 to TextBI's 2560 × 1440 canvas gives about 1544 × 423 pixels; YouTube does not list that scaled figure as a separate requirement." } },
             { "@type": "Question", "name": "Should I rely only on the editor guide?", "acceptedAnswer": { "@type": "Answer", "text": "Use the guide to compose the design, then check YouTube's current device previews before publishing because platform displays can change." } }
           ]
         },
@@ -94,15 +94,16 @@
             <h2>Use the full banner canvas</h2>
             <p>TextBI exports YouTube banner artwork at 2560 × 1440 pixels. This gives the design enough resolution for large screens while preserving the proportions expected by YouTube's channel-art uploader.</p>
 
-            <h2>Keep important content inside 1546 × 423 pixels</h2>
-            <p>The central safe area is 1546 × 423 pixels on the full canvas. Place the channel name, logo, tagline, and any essential link text inside this area. Background photos, textures, and decorative shapes can continue beyond it because they are less likely to be affected by cropping.</p>
+            <h2>Keep important content inside about 1544 × 423 pixels</h2>
+            <p>YouTube publishes a 1235 × 338 pixel safe area at its 2048 × 1152 minimum upload size. Scaled by 1.25 to TextBI’s 2560 × 1440 canvas, that is about 1544 × 423 pixels. This is a calculated equivalent, not a separate dimension YouTube lists for the recommended canvas. Place the channel name, logo, tagline, and essential text inside the centered guide; background artwork can extend beyond it.</p>
+            <p><a href="https://support.google.com/youtube/answer/10456525?hl=en" target="_blank" rel="noopener noreferrer">See YouTube’s official banner image guidelines</a> for current upload recommendations.</p>
 
             <h2>Plan for different screen sizes</h2>
             <ol>
                 <li>Place the most important element near the center rather than at an edge.</li>
                 <li>Use a readable font size and avoid placing narrow text too close to the safe-area boundary.</li>
                 <li>Keep the background visually balanced so the center remains clear.</li>
-                <li>Review YouTube's current device previews before publishing because platform display rules can change.</li>
+                <li>The same banner image is used across computer, mobile, and TV, but appears differently on each. Review YouTube’s current upload previews before publishing.</li>
             </ol>
 
             <h2>Check the final PNG</h2>
@@ -111,15 +112,15 @@
             <h2>Quick checklist</h2>
             <ol class="quick-checklist">
                 <li>Start from the full 2560 × 1440 canvas, not a smaller preview size.</li>
-                <li>Keep the channel name, logo, tagline, and any essential link text inside 1546 × 423 pixels.</li>
+                <li>Keep the channel name, logo, tagline, and essential text inside the centered guide (about 1544 × 423 pixels at 2560 × 1440).</li>
                 <li>Leave decorative artwork free to extend toward the edges.</li>
                 <li>Check the text at the smallest preview size and on a phone before exporting.</li>
                 <li>Export PNG or JPEG, then review YouTube's current device previews before publishing.</li>
             </ol>
 
             <h2>Common questions</h2>
-            <h3>Is the 1546 × 423 safe area the full banner size?</h3>
-            <p>No. It is the central area for important content inside the full 2560 × 1440 canvas. Background artwork can extend beyond it.</p>
+            <h3>Is the safe area the full banner size?</h3>
+            <p>No. It is the central area for important content inside the full 2560 × 1440 canvas. YouTube’s published safe-area dimensions are for its 2048 × 1152 minimum upload size; TextBI scales those proportions to the larger canvas.</p>
             <h3>Should I rely only on the editor guide?</h3>
             <p>Use the guide to compose the design, then check YouTube's current device previews before publishing because platform displays can change.</p>
 

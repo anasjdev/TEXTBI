@@ -3,13 +3,13 @@
 TextBI is a free, browser-based graphic design tool for creating wallpapers, text logos, and YouTube banners. No sign-up, no install, no watermarks. All processing happens locally in the browser via HTML5 Canvas; images are never uploaded.
 
 ## Tools
-- YouTube Banner Maker: https://anasjdev.github.io/TEXTBI/youtube-banner-maker/ — 2560×1440 canvas with 1546×423 safe-area preview. Export PNG/JPEG.
+- YouTube Banner Maker: https://anasjdev.github.io/TEXTBI/youtube-banner-maker/ — 2560×1440 canvas with a centered guide scaled from YouTube's published minimum safe area (about 1544×423). Export PNG/JPEG.
 - Logo Maker: https://anasjdev.github.io/TEXTBI/logo-maker/ — 1024×1024 canvas, transparent PNG support. Export PNG/JPEG.
 - Text Behind Image: https://anasjdev.github.io/TEXTBI/text-behind-image/ — photo + text composition, exports at device wallpaper size.
 - Home Editor: https://anasjdev.github.io/TEXTBI/ — switch modes via ?mode=wallpaper|logo|banner
 
 ## Canvas dimensions
-- YouTube banner: 2560 × 1440 px (safe area 1546 × 423 px)
+- YouTube banner: 2560 × 1440 px (safe-area guide about 1544 × 423 px, scaled from YouTube's published 1235 × 338 area at 2048 × 1152)
 - Logo: 1024 × 1024 px
 - Wallpaper: device screen size (capped 8192 px longest edge)
 

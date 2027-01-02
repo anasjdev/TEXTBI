@@ -27,6 +27,7 @@
 - Added dedicated logo and YouTube banner design modes while retaining the text-behind-image editor.
 - Replaced the first editor tab with Wallpaper mode, which detects the device's physical screen resolution and exports at that size.
 - Added a branded SVG favicon linked from the editor and all three SEO landing pages.
+- Added a wallpaper destination selector for lock-screen and home-screen exports, with the choice saved in project state and included in the image filename.
 - Added horizontal and vertical text-position sliders alongside precise numeric controls, improved pointer dragging with a clear grab/grabbing cursor, and grouped the editor controls into responsive cards.
 - Added a 1024 × 1024 px logo canvas with transparent PNG background support.
 - Added a 2560 × 1440 px YouTube banner canvas with a safe-area preview guide and optional subtitle.
@@ -43,7 +44,7 @@
 - Matched exported outline width and color to the selected layer's computed text-stroke style.
 - Scaled text shadow blur and offset with the export canvas so shadow softness matches the live preview at every wallpaper or design resolution.
 - Preserved the current autosaved project until a fresh editor state has been restored successfully.
-- Matched the YouTube banner safe-area guide to the exact 1546 × 423 px central area and clarified which content should stay inside it.
+- Matched the YouTube banner guide to the safe-area proportions in YouTube’s published minimum upload specifications, scaling them to about 1544 × 423 px on the 2560 × 1440 canvas.
 - Restored Image Blend control behavior in Logo and YouTube Banner while keeping preview and export compositing identical.
 - Darkened Logo and YouTube Banner sample or uploaded image backgrounds consistently in preview and export while preserving the Text Behind Image treatment.
 - Standardized the product name to TextBI across page titles, descriptions, structured data, and crawlable copy.

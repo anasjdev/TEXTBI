@@ -78,7 +78,7 @@
             "width": 1200,
             "height": 630
           },
-          "dateModified": "2026-12-30",
+          "dateModified": "2027-01-02",
           "applicationCategory": "DesignApplication",
           "operatingSystem": "Any",
           "publisher": { "@id": "https://anasjdev.github.io/TEXTBI/#organization" },
@@ -99,7 +99,7 @@
           "description": "Design wallpapers, text logos, and YouTube banners in TextBI. No sign-up or install. Customize text and images, then export PNG or JPEG in your browser.",
           "inLanguage": "en",
           "isPartOf": { "@id": "https://anasjdev.github.io/TEXTBI/#website" },
-          "dateModified": "2026-12-30",
+          "dateModified": "2027-01-02",
           "image": {
             "@type": "ImageObject",
             "url": "https://anasjdev.github.io/TEXTBI/social-card.png",
@@ -115,7 +115,7 @@
             { "@type": "Question", "name": "Is TextBI free?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. TextBI is free with no watermarks, no login wall, and no paid tier." } },
             { "@type": "Question", "name": "Is TextBI open source on GitHub?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. TextBI is open source on GitHub at https://github.com/Anas-Interactive." } },
             { "@type": "Question", "name": "Does TextBI upload my images?", "acceptedAnswer": { "@type": "Answer", "text": "No. Images selected from your device are processed in your browser and are not sent to a TextBI server. The editor also restores a browser-local draft when you return." } },
-            { "@type": "Question", "name": "What sizes can I export?", "acceptedAnswer": { "@type": "Answer", "text": "Wallpaper mode uses your device's detected screen size and pixel ratio, capped at 8192 pixels on the longest edge. Logo mode exports 1024 × 1024 pixels, and YouTube banner mode exports 2560 × 1440 pixels with a 1546 × 423 pixel safe-area guide." } },
+            { "@type": "Question", "name": "What sizes can I export?", "acceptedAnswer": { "@type": "Answer", "text": "Wallpaper mode uses your device's detected screen size and pixel ratio, capped at 8192 pixels on the longest edge. Logo mode exports 1024 × 1024 pixels, and YouTube banner mode exports 2560 × 1440 pixels with a central safe-area guide scaled from YouTube's published minimum dimensions." } },
             { "@type": "Question", "name": "Can I export a transparent design?", "acceptedAnswer": { "@type": "Answer", "text": "Transparent PNG is supported for Logo mode and the image-filled text option. JPEG does not support transparency and uses a white background where needed. YouTube banners always export with an opaque background." } },
             { "@type": "Question", "name": "Does TextBI create vector logos or remove image backgrounds?", "acceptedAnswer": { "@type": "Answer", "text": "No. The logo maker exports a 1024 × 1024 raster image, not SVG or another vector format. The image-filled text effect clips the selected photo to the letters; it does not identify people or objects, detect a subject, or remove a background." } },
             { "@type": "Question", "name": "Can I use my own font?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. Upload a TTF, OTF, WOFF, or WOFF2 font (up to 5 MB each, 10 MB total). The font is included when you save a project." } },
@@ -144,7 +144,7 @@
         }
         
         body {
-            background: radial-gradient(ellipse at 20% 0%, #1c3154 0%, #111827 48%, #0b1020 100%);
+            background: #10141b;
             color: #fff;
             min-height: 100vh;
             padding: 24px;
@@ -155,14 +155,40 @@
         
         .container {
             width: 100%;
-            max-width: 1160px;
+            max-width: 1500px;
             margin: 0 auto;
         }
         
         header {
-            text-align: center;
-            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 14px;
+            padding: 8px 0 12px;
             width: 100%;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        header .logo {
+            flex: 0 0 auto;
+            margin: 0;
+            font-size: 1.8rem;
+        }
+
+        header h1 {
+            flex: 0 1 auto;
+            margin: 0;
+            color: #e5e7eb;
+            font-size: 1rem;
+            font-weight: 600;
+            line-height: 1.3;
+        }
+
+        header .subtitle {
+            margin-left: auto;
+            color: #9ca3af;
+            font-size: 0.85rem;
+            text-align: right;
         }
         
         .logo {
@@ -199,10 +225,10 @@
 
         .mode-switch {
             display: flex;
-            justify-content: center;
+            justify-content: flex-start;
             flex-wrap: wrap;
             gap: 8px;
-            margin: 0 auto 20px;
+            margin: 0 0 12px;
             padding: 6px;
             max-width: max-content;
             border: 1px solid rgba(255, 255, 255, 0.1);
@@ -228,9 +254,192 @@
 
         .workspace-grid {
             display: grid;
-            grid-template-columns: minmax(0, 0.9fr) minmax(520px, 1.1fr);
+            grid-template-columns: minmax(0, 1.2fr) minmax(440px, 0.8fr);
             align-items: start;
-            gap: 24px;
+            gap: 20px;
+        }
+
+        .canvas-zoom-toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            width: max-content;
+            max-width: 100%;
+            margin: 10px auto 12px;
+            padding: 5px;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .canvas-zoom-toolbar button {
+            width: 36px;
+            min-height: 36px;
+            border: 0;
+            border-radius: 7px;
+            background: transparent;
+            color: #cbd5e1;
+            cursor: pointer;
+        }
+
+        .canvas-zoom-toolbar button:hover {
+            background: rgba(255, 255, 255, 0.08);
+            color: #fff;
+        }
+
+        .canvas-zoom-value {
+            min-width: 52px;
+            color: #e2e8f0;
+            font-size: 0.82rem;
+            text-align: center;
+        }
+
+        .canvas-stage {
+            display: flex;
+            justify-content: flex-start;
+            width: 100%;
+            overflow-x: auto;
+            overflow-y: hidden;
+            padding: 2px 0;
+            scrollbar-width: none;
+            touch-action: pan-x;
+        }
+
+        .canvas-stage::-webkit-scrollbar {
+            display: none;
+        }
+
+        .canvas-stage .image-container {
+            flex: 0 0 auto;
+            max-width: none;
+        }
+
+        .canvas-stage[data-zoomed="true"] .image-container {
+            cursor: grab;
+        }
+
+        .canvas-stage.is-panning .image-container {
+            cursor: grabbing;
+        }
+
+        .library-page[hidden] {
+            display: none;
+        }
+
+        .library-page {
+            min-height: 60vh;
+            margin: 20px 0;
+            padding: 24px;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 16px;
+            background: rgba(255, 255, 255, 0.06);
+        }
+
+        .library-heading {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            margin-bottom: 14px;
+        }
+
+        .library-heading h2 {
+            margin: 0 0 6px;
+            color: #fff;
+            font-size: 1.7rem;
+        }
+
+        .library-heading .helper-text {
+            margin: 0;
+        }
+
+        .library-eyebrow {
+            margin: 0 0 4px;
+            color: #aab4c4;
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+        }
+
+        .library-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+            gap: 16px;
+        }
+
+        .library-card {
+            min-width: 0;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 12px;
+            background: rgba(15, 23, 42, 0.55);
+        }
+
+        .library-card-preview {
+            display: block;
+            width: 100%;
+            aspect-ratio: 16 / 10;
+            object-fit: cover;
+            background: #0d1525;
+        }
+
+        .library-card-copy {
+            padding: 12px;
+        }
+
+        .library-card-copy h3 {
+            overflow: hidden;
+            margin: 0;
+            color: #fff;
+            font-size: 1rem;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .library-card-meta {
+            margin: 5px 0 10px;
+            color: #aab4c4;
+            font-size: 0.83rem;
+        }
+
+        .library-card-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .library-card-actions .btn {
+            flex: 1 1 auto;
+            min-height: 38px;
+            width: auto;
+            margin: 0;
+            padding: 8px 10px;
+            font-size: 0.85rem;
+        }
+
+        .library-empty {
+            max-width: 520px;
+            margin: 48px auto;
+            padding: 32px 20px;
+            border: 1px dashed rgba(255, 255, 255, 0.2);
+            border-radius: 14px;
+            text-align: center;
+        }
+
+        .library-empty > i {
+            color: #ffd700;
+            font-size: 2rem;
+        }
+
+        .library-empty h3 {
+            margin: 12px 0 6px;
+        }
+
+        .library-empty .btn {
+            max-width: 220px;
+            margin: 18px auto 0;
         }
 
         .preview-column {
@@ -415,10 +624,10 @@
         .safe-area {
             position: absolute;
             z-index: 4;
-            top: 35.3125%;
-            left: 19.8046875%;
-            width: 60.390625%;
-            height: 29.375%;
+            top: 35.3298611111%;
+            left: 19.8486328125%;
+            width: 60.302734375%;
+            height: 29.3402777778%;
             border: 1px dashed rgba(255, 255, 255, 0.85);
             border-radius: 5px;
             color: #fff;
@@ -455,6 +664,10 @@
             user-select: none;
             white-space: nowrap; /* Prevent text wrapping */
             overflow: visible; /* Allow text to overflow container */
+        }
+
+        .text-layer[hidden] {
+            display: none !important;
         }
 
         .text-layer-surface {
@@ -620,13 +833,16 @@
         
         .controls {
             display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
+            grid-template-columns: minmax(0, 1fr);
             align-items: start;
-            gap: 14px;
-            background-color: rgba(255, 255, 255, 0.08);
-            backdrop-filter: blur(10px);
-            border-radius: 15px;
-            padding: 20px;
+            gap: 0;
+            max-height: calc(100vh - 180px);
+            overflow-y: auto;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(148, 163, 184, 0.35) transparent;
+            background-color: rgba(15, 23, 42, 0.48);
+            border-radius: 10px;
+            padding: 0 16px;
             margin-bottom: 25px;
             width: 100%;
             border: 1px solid rgba(255, 255, 255, 0.1);
@@ -635,28 +851,36 @@
         .editor-toolbar {
             display: flex;
             align-items: center;
-            justify-content: center;
-            gap: 10px;
+            justify-content: space-between;
+            gap: 12px;
             width: 100%;
-            max-width: 460px;
-            margin: 0 auto 12px;
+            margin: 0 0 12px;
+            padding: 6px 8px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            background: #171c25;
         }
 
         .toolbar-group {
             display: flex;
+            flex-wrap: wrap;
             gap: 6px;
             min-width: 0;
-            padding: 4px;
-            border: 1px solid rgba(255, 255, 255, 0.12);
-            border-radius: 12px;
-            background: rgba(255, 255, 255, 0.05);
+            padding: 0;
+            border: 0;
+            background: transparent;
         }
 
         .toolbar-group--project {
-            flex: 1;
+            flex: 1 1 auto;
+            justify-content: flex-end;
         }
 
         .editor-toolbar .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
             width: auto;
             min-width: 0;
             min-height: 44px;
@@ -666,11 +890,12 @@
         }
 
         .toolbar-group--history .btn {
-            flex: 0 0 44px;
+            flex: 0 0 42px;
         }
 
         .toolbar-group--project .btn {
-            flex: 1 1 auto;
+            flex: 0 0 auto;
+            padding-inline: 10px;
             white-space: nowrap;
         }
 
@@ -680,22 +905,12 @@
         }
 
         .editor-toolbar .btn-secondary {
-            border: 1px solid rgba(255, 255, 255, 0.18);
-            background: rgba(255, 255, 255, 0.09);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            background: rgba(255, 255, 255, 0.06);
         }
 
         .editor-toolbar .btn-secondary:hover:not(:disabled) {
             background: rgba(255, 255, 255, 0.16);
-        }
-
-        .export-jump-btn i {
-            display: inline-block;
-            animation: export-arrow-bounce 1.1s ease-in-out infinite;
-        }
-
-        @keyframes export-arrow-bounce {
-            0%, 100% { transform: translateY(0); }
-            50% { transform: translateY(4px); }
         }
 
         .wallpaper-controls {
@@ -711,23 +926,25 @@
         }
 
         .controls h2 {
-            color: #FDE68A;
+            color: #e5e7eb;
+            font-size: 1.1rem;
         }
 
         .controls > .control-group {
             min-width: 0;
             margin: 0;
-            padding: 15px;
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            border-radius: 12px;
-            background: rgba(15, 23, 42, 0.3);
+            padding: 16px 4px;
+            border: 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 0;
+            background: transparent;
         }
 
         .controls > .control-group:first-child,
         #textContentControls,
         #colorControls,
         #downloadBtn {
-            grid-column: 1 / -1;
+            grid-column: auto;
         }
 
         #downloadBtn {
@@ -809,6 +1026,15 @@
 
         .control-group:last-child {
             margin-bottom: 0;
+        }
+
+        .sidebar-highlight {
+            animation: sidebar-highlight 900ms ease-out;
+        }
+
+        @keyframes sidebar-highlight {
+            0%, 100% { box-shadow: none; }
+            35% { border-color: rgba(103, 232, 249, 0.75); box-shadow: 0 0 0 3px rgba(103, 232, 249, 0.12); }
         }
 
         h2 {
@@ -1700,6 +1926,14 @@
                 grid-template-columns: minmax(0, 1fr);
             }
 
+            .controls {
+                max-height: none;
+            }
+
+            .library-page {
+                padding: 18px;
+            }
+
             .preview-column {
                 max-width: 680px;
                 width: 100%;
@@ -1716,11 +1950,39 @@
             .controls {
                 grid-template-columns: minmax(0, 1fr);
             }
+
+            .library-heading {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .library-grid {
+                grid-template-columns: minmax(0, 1fr);
+            }
         }
 
         @media (max-width: 500px) {
             body {
                 padding: 14px;
+            }
+
+            header {
+                display: grid;
+                grid-template-columns: auto minmax(0, 1fr);
+                gap: 2px 10px;
+            }
+
+            header .logo {
+                grid-row: span 2;
+                font-size: 1.6rem;
+            }
+
+            header h1 {
+                font-size: 0.9rem;
+            }
+
+            header .subtitle {
+                display: none;
             }
 
             .mode-switch {
@@ -1748,8 +2010,10 @@
             }
 
             .toolbar-group--project .btn {
-                padding-inline: 5px;
-                font-size: 0.78rem;
+                justify-content: center;
+                min-width: 44px;
+                padding-inline: 10px;
+                font-size: 0.85rem;
             }
 
             #saveProjectBtn .save-project-label {
@@ -1758,6 +2022,14 @@
 
             #saveProjectBtn::after {
                 content: 'JSON';
+            }
+
+            #saveToLibraryBtn span,
+            #openLibraryBtn span,
+            #openProjectBtn span,
+            #newProjectBtn span,
+            #exportJumpBtn span {
+                display: none;
             }
 
             .toolbar-group--project {
@@ -1864,60 +2136,6 @@
             }
         }
 
-        .quick-summary {
-            width: 100%;
-            display: grid;
-            grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
-            gap: 24px;
-            align-items: center;
-            margin: 0 auto 22px;
-            padding: 22px 24px;
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            border-radius: 16px;
-            background: linear-gradient(120deg, rgba(0, 191, 255, 0.08), rgba(255, 215, 0, 0.05));
-        }
-
-        .quick-summary-copy h2 {
-            margin: 0 0 8px;
-            color: #fff;
-            font-size: 1.35rem;
-        }
-
-        .quick-summary-copy p {
-            margin: 0;
-            color: #b8c2d4;
-            line-height: 1.6;
-        }
-
-        .quick-facts {
-            display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 12px;
-            margin: 0;
-        }
-
-        .quick-facts div {
-            padding: 10px 12px;
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            border-radius: 10px;
-            background: rgba(9, 14, 27, 0.35);
-        }
-
-        .quick-facts dt {
-            color: #ffd700;
-            font-size: 0.78rem;
-            font-weight: 800;
-            letter-spacing: 0.06em;
-            text-transform: uppercase;
-        }
-
-        .quick-facts dd {
-            margin: 3px 0 0;
-            color: #dbe3ef;
-            font-size: 0.84rem;
-            line-height: 1.4;
-        }
-
         .seo-copy table {
             width: 100%;
             table-layout: fixed;
@@ -1965,12 +2183,6 @@
             margin-top: 0;
         }
 
-        @media (max-width: 900px) {
-            .quick-summary {
-                grid-template-columns: minmax(0, 1fr);
-            }
-        }
-
         @media (prefers-reduced-motion: reduce) {
             *,
             *::before,
@@ -1985,6 +2197,8 @@
         @media (max-width: 768px) {
             html { -webkit-text-size-adjust: 100%; }
             body { padding: 12px; padding-bottom: calc(12px + env(safe-area-inset-bottom)); }
+            header { margin-bottom: 8px; }
+            header .subtitle { margin-bottom: 4px; }
             .workspace-grid { grid-template-columns: 1fr; gap: 12px; }
             .preview-column { max-width: 100%; position: static; }
             .controls { grid-template-columns: 1fr; gap: 10px; }
@@ -2008,23 +2222,11 @@
                 <span class="logo-text-yellow">TEXT</span>
                 <span class="logo-text-blue">BI</span>
             </div>
-            <h1>TextBI — Free Online Wallpaper, Text Logo &amp; YouTube Banner Maker</h1>
-            <p class="subtitle">Your free all-in-one creator studio—design and export, right in your browser.</p>
+            <h1>Free wallpaper, text logo &amp; YouTube banner maker</h1>
+            <p class="subtitle">Design and export in your browser.</p>
         </header>
 
-        <section class="quick-summary" aria-labelledby="quickSummaryTitle">
-            <div class="quick-summary-copy">
-                <h2 id="quickSummaryTitle">A free design studio that runs in your browser</h2>
-                <p>TextBI combines text, fonts, colors, and photos to make wallpapers, text logos, and YouTube banners. Choose a sample or upload your own image, adjust the design, and export a full-size PNG or JPEG. No sign-up, no install, and no account.</p>
-            </div>
-            <dl class="quick-facts">
-                <div><dt>Free</dt><dd>No watermark, login, or paid tier</dd></div>
-                <div><dt>Private</dt><dd>Images are processed in your browser</dd></div>
-                <div><dt>Export</dt><dd>PNG or JPEG at full size</dd></div>
-                <div><dt>Canvases</dt><dd>Device wallpaper · 1024 × 1024 logo · 2560 × 1440 banner</dd></div>
-            </dl>
-        </section>
-
+        <div id="editorView">
         <nav class="mode-switch" role="tablist" aria-label="Choose a design type">
             <button class="mode-tab" id="modeBehind" type="button" role="tab" aria-selected="true" aria-controls="screenshotContainer" data-mode="behind">Wallpaper</button>
             <button class="mode-tab" id="modeLogo" type="button" role="tab" aria-selected="false" aria-controls="screenshotContainer" data-mode="logo">Logo</button>
@@ -2037,9 +2239,11 @@
             </div>
             <div class="toolbar-group toolbar-group--project" role="group" aria-label="Project files">
                 <button class="btn btn-secondary" id="saveProjectBtn" type="button" aria-label="Save project as JSON" title="Save this editable project as a JSON file"><i class="fas fa-save" aria-hidden="true"></i> <span class="save-project-label">Save JSON</span></button>
-                <button class="btn btn-secondary" id="openProjectBtn" type="button"><i class="fas fa-folder-open" aria-hidden="true"></i> Open</button>
-                <button class="btn btn-secondary" id="newProjectBtn" type="button" aria-label="Start a new project" title="Start a new project"><i class="fas fa-file" aria-hidden="true"></i> New</button>
-                <button class="btn btn-secondary export-jump-btn" id="exportJumpBtn" type="button" aria-label="Scroll to Export Image" title="Scroll down to Export Image"><i class="fas fa-arrow-down" aria-hidden="true"></i> Export</button>
+                <button class="btn btn-secondary" id="saveToLibraryBtn" type="button" aria-label="Save design to library" title="Save this design in your browser library"><i class="fas fa-bookmark" aria-hidden="true"></i> <span>Save to library</span></button>
+                <button class="btn btn-secondary" id="openLibraryBtn" type="button" aria-label="Open saved designs library"><i class="fas fa-book-open" aria-hidden="true"></i> <span>Library</span></button>
+                <button class="btn btn-secondary" id="openProjectBtn" type="button" aria-label="Open project file" title="Open project file"><i class="fas fa-folder-open" aria-hidden="true"></i> <span>Open</span></button>
+                <button class="btn btn-secondary" id="newProjectBtn" type="button" aria-label="Start a new project" title="Start a new project"><i class="fas fa-file" aria-hidden="true"></i> <span>New</span></button>
+                <button class="btn btn-secondary export-jump-btn" id="exportJumpBtn" type="button" aria-label="Scroll to Export Image" title="Scroll down to Export Image"><i class="fas fa-arrow-down" aria-hidden="true"></i> <span>Export</span></button>
                 <button class="btn btn-secondary" id="installAppBtn" type="button" aria-label="Install TextBI app" title="Install TextBI as an app" style="display:none"><i class="fas fa-download" aria-hidden="true"></i> Install App</button>
             </div>
         </div>
@@ -2052,7 +2256,13 @@
                     <span><strong id="previewLabel">Wallpaper canvas</strong></span>
                     <span id="canvasDimensions">Detecting device resolution…</span>
                 </p>
-                <p class="helper-text canvas-instructions">Drag text on the canvas to move it, or select a layer to edit it.</p>
+                <p class="helper-text canvas-instructions" id="canvasInstructions">Drag text on the canvas to move it, or select a layer to edit it.</p>
+                <div class="canvas-zoom-toolbar" role="group" aria-label="Canvas zoom controls">
+                    <button type="button" id="canvasZoomOut" aria-label="Zoom canvas out" title="Zoom out"><i class="fas fa-minus" aria-hidden="true"></i></button>
+                    <button type="button" id="canvasFit" aria-label="Fit canvas" title="Fit canvas"><span class="canvas-zoom-value" id="canvasZoomValue">100%</span></button>
+                    <button type="button" id="canvasZoomIn" aria-label="Zoom canvas in" title="Zoom in"><i class="fas fa-plus" aria-hidden="true"></i></button>
+                </div>
+        <div class="canvas-stage" id="canvasStage">
         <div class="image-container" id="screenshotContainer" data-mode="behind" data-background="image" role="group" aria-label="Editable design canvas">
             <div class="text-layer-surface" id="textLayersSurface">
                 <div class="text-behind text-layer" id="textBehind" data-layer-id="title" role="button" tabindex="0" aria-label="Title text layer">
@@ -2064,10 +2274,11 @@
             <img id="uploadedImage" class="uploaded-image" crossorigin="anonymous" decoding="async" fetchpriority="high" src="https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&amp;fit=crop&amp;w=2400&amp;q=85" alt="">
             <div class="safe-area" id="safeAreaGuide" aria-hidden="true">YouTube safe area</div>
         </div>
+        </div>
         
         </section>
         <section class="controls" aria-label="Design controls">
-            <div class="control-group">
+            <div class="control-group" id="assetControls">
                 <h2><i class="fas fa-image"></i> Choose Image</h2>
                 <button class="btn btn-upload" id="uploadBtn">
                     <i class="fas fa-upload"></i> Upload Your Image
@@ -2117,6 +2328,16 @@
                 </div>
                 <button class="framing-reset" id="resetImageFraming" type="button">Reset framing</button>
                 <p class="helper-text" id="imageFramingHelp">Move the image with either position slider. Zoom adds more crop room for precise framing.</p>
+            </div>
+
+            <div class="control-group wallpaper-controls">
+                <h2><i class="fas fa-mobile-alt" aria-hidden="true"></i> Wallpaper use</h2>
+                <label class="field-label" for="wallpaperUse">Use as</label>
+                <select class="field-select" id="wallpaperUse">
+                    <option value="home-screen">Home screen</option>
+                    <option value="lock-screen">Lock screen</option>
+                </select>
+                <p class="helper-text">This choice is saved with the design and added to the export filename. It does not change the canvas size shown above. Clock and icon layouts vary by device and operating system.</p>
             </div>
 
             <div class="control-group wallpaper-controls">
@@ -2218,7 +2439,7 @@
                     <input type="checkbox" id="safeAreaToggle" checked>
                     Show YouTube safe-area guide
                 </label>
-                <p class="helper-text">Keep important text and logos inside the 1546 × 423 px safe area. Decorative background artwork can extend beyond it.</p>
+                <p class="helper-text">Keep essential text and logos inside the center guide. YouTube publishes a 1235 × 338 px safe area at its 2048 × 1152 px minimum; this guide scales that proportion to about 1544 × 423 px on TextBI’s 2560 × 1440 px canvas. The same banner is used across desktop, tablet/mobile, and TV, but appears differently on each. Check YouTube’s <a href="https://support.google.com/youtube/answer/10456525?hl=en" target="_blank" rel="noopener noreferrer">official banner guidance</a> and upload previews before publishing.</p>
             </div>
             
             <div class="control-group">
@@ -2414,6 +2635,26 @@
             </button>
         </section>
         </div>
+        </div>
+
+        <section class="library-page" id="libraryPage" aria-labelledby="libraryTitle" hidden>
+            <div class="library-heading">
+                <div>
+                    <p class="library-eyebrow">Your workspace</p>
+                    <h2 id="libraryTitle">Design library</h2>
+                    <p class="helper-text">Saved designs stay in this browser. Open one to continue editing, or save a JSON copy for backup.</p>
+                </div>
+                <button class="btn btn-secondary" id="closeLibraryBtn" type="button"><i class="fas fa-arrow-left" aria-hidden="true"></i> Back to editor</button>
+            </div>
+            <p class="editor-status" id="libraryStatus" role="status" aria-live="polite"></p>
+            <div class="library-grid" id="libraryGrid"></div>
+            <div class="library-empty" id="libraryEmpty" hidden>
+                <i class="far fa-folder-open" aria-hidden="true"></i>
+                <h3>Your library is empty</h3>
+                <p>When you have a design you want to keep, choose <strong>Save to library</strong> in the editor toolbar.</p>
+                <button class="btn" id="libraryStartCreatingBtn" type="button">Start creating</button>
+            </div>
+        </section>
         
         <!-- Custom Color Picker Modal -->
         <div class="custom-color-picker" id="customColorPicker">
@@ -2493,7 +2734,7 @@
             <h3>Free online wallpaper maker</h3>
             <p>Wallpaper mode uses your device's detected screen size and pixel ratio. The preview scales to fit the browser, while the canvas caption and export preview show the output dimensions. Very large canvases are capped at 8192 pixels on their longest edge.</p>
             <h3>Free online YouTube banner maker</h3>
-            <p>Design YouTube channel art on a 2560 × 1440 pixel canvas. Add a title and optional subtitle, choose an image or color background, and use the safe-area guide to keep important details visible across devices. Export as PNG or JPEG.</p>
+            <p>Design YouTube channel art on a 2560 × 1440 pixel canvas. Add a title and optional subtitle, choose an image or color background, and use the central safe-area guide, scaled from YouTube’s published minimum safe-area proportions, to compose for desktop, tablet/mobile, and TV. Export as PNG or JPEG.</p>
             <h3>Free online text logo maker</h3>
             <p>Create a square logo with custom text, font, and colors on a 1024 × 1024 canvas. Choose PNG to preserve a transparent background, or JPEG for a white-background copy.</p>
             <h3>Canvas sizes and exports</h3>
@@ -2517,7 +2758,7 @@
                     </tr>
                     <tr>
                         <th scope="row">YouTube banner</th>
-                        <td>2560 × 1440 px, with a 1546 × 423 px central safe-area guide</td>
+                        <td>2560 × 1440 px, with an approximately 1544 × 423 px central safe-area guide</td>
                         <td>No; banners export with an opaque background</td>
                         <td>PNG or JPEG</td>
                     </tr>
@@ -2532,7 +2773,7 @@
             <ol>
                 <li>Check the canvas caption and export preview for the exact pixel dimensions.</li>
                 <li>For a logo, choose Transparent PNG only when the square background should disappear; otherwise JPEG gives a smaller file.</li>
-                <li>For a YouTube banner, keep the channel name and tagline inside the safe-area guide and check YouTube's current device previews.</li>
+                <li>For a YouTube banner, keep the channel name and tagline inside the center guide. YouTube uses the same uploaded image across devices but displays it differently; check its current upload previews.</li>
                 <li>For wallpaper, review the exported image on the target screen; the canvas follows your current device, not a phone or monitor you choose later.</li>
             </ol>
 
@@ -2555,7 +2796,7 @@
             <h4>Does TextBI upload my images?</h4>
             <p>No. Images selected from your device are processed in your browser and are not sent to a TextBI server. The editor also restores a browser-local draft when you return.</p>
             <h4>What sizes can I export?</h4>
-            <p>Wallpaper mode uses your device's detected screen size and pixel ratio, capped at 8192 pixels on the longest edge. Logo mode exports 1024 × 1024 pixels, and YouTube banner mode exports 2560 × 1440 pixels with a 1546 × 423 pixel safe-area guide.</p>
+            <p>Wallpaper mode uses your device's detected screen size and pixel ratio, capped at 8192 pixels on the longest edge. Choose whether a wallpaper is for the lock screen or home screen; this destination is saved with the project and included in its export filename without changing canvas dimensions. Logo mode exports 1024 × 1024 pixels, and YouTube banner mode exports 2560 × 1440 pixels with a center safe-area guide scaled from YouTube's published minimum dimensions.</p>
             <h4>Can I export a transparent design?</h4>
             <p>Transparent PNG is supported for Logo mode and the image-filled text option. JPEG does not support transparency and uses a white background where needed. YouTube banners always export with an opaque background.</p>
             <h4>Does TextBI create vector logos or remove image backgrounds?</h4>
@@ -2778,6 +3019,7 @@
         const projectFileInput = document.getElementById('projectFileInput');
         const exportJumpBtn = document.getElementById('exportJumpBtn');
         const imageFramingControls = document.getElementById('imageFramingControls');
+        const wallpaperUseInput = document.getElementById('wallpaperUse');
         const wallpaperImageTextMaskInput = document.getElementById('wallpaperImageTextMask');
         const wallpaperMaskImageOpacityControl = document.getElementById('wallpaperMaskImageOpacityControl');
         const wallpaperMaskImageOpacityInput = document.getElementById('wallpaperMaskImageOpacity');
@@ -2796,6 +3038,20 @@
         const imagePositionYValue = document.getElementById('imagePositionYValue');
         const imageZoomValue = document.getElementById('imageZoomValue');
         const resetImageFramingBtn = document.getElementById('resetImageFraming');
+        const canvasZoomOutBtn = document.getElementById('canvasZoomOut');
+        const canvasZoomInBtn = document.getElementById('canvasZoomIn');
+        const canvasFitBtn = document.getElementById('canvasFit');
+        const canvasZoomValue = document.getElementById('canvasZoomValue');
+        const canvasStage = document.getElementById('canvasStage');
+        const canvasInstructions = document.getElementById('canvasInstructions');
+        const editorView = document.getElementById('editorView');
+        const libraryPage = document.getElementById('libraryPage');
+        const libraryGrid = document.getElementById('libraryGrid');
+        const libraryEmpty = document.getElementById('libraryEmpty');
+        const libraryStatus = document.getElementById('libraryStatus');
+        const saveToLibraryBtn = document.getElementById('saveToLibraryBtn');
+        const openLibraryBtn = document.getElementById('openLibraryBtn');
+        const closeLibraryBtn = document.getElementById('closeLibraryBtn');
         
         // Hidden canvas for manual export
         const hiddenCanvas = document.getElementById('hiddenCanvas');
@@ -2922,6 +3178,8 @@
                 opacity: 0.9,
                 fontFamily: 'Arial, sans-serif',
                 letterSpacing: -5,
+                visible: true,
+                locked: false,
                 fillMode: 'split',
                 color1: '#FFD700',
                 color2: '#00BFFF',
@@ -2943,6 +3201,8 @@
                 opacity: 1,
                 fontFamily: 'Arial, sans-serif',
                 letterSpacing: 1.6,
+                visible: true,
+                locked: false,
                 fillMode: 'solid',
                 color1: '#FFFFFF',
                 color2: '#FFFFFF',
@@ -2978,6 +3238,10 @@
         let autosaveTimer = null;
         let autosaveDatabasePromise = null;
         let isExporting = false;
+        let canvasZoom = 100;
+        let canvasPanStartX = 0;
+        let canvasPanStartScrollLeft = 0;
+        let isCanvasPanning = false;
         let autosaveRevision = 0;
         let autosaveCachedImageSource = null;
         let autosaveCachedImage = null;
@@ -3159,7 +3423,7 @@
                 : 'none';
             node.classList.toggle('is-selected', layer.id === selectedLayerId);
             node.setAttribute('aria-pressed', String(layer.id === selectedLayerId));
-            node.hidden = !layer.text && layer.type === 'subtitle';
+            node.hidden = layer.visible === false || (!layer.text && layer.type === 'subtitle');
             updateWallpaperTextMaskPreview();
         }
 
@@ -3174,7 +3438,35 @@
                 select.textContent = `${layer.name}${layer.text ? ` — ${layer.text}` : ' (empty)'}`;
                 select.setAttribute('aria-pressed', String(layer.id === selectedLayerId));
                 select.addEventListener('click', () => selectTextLayer(layer.id));
-                item.appendChild(select);
+                const visibility = document.createElement('button');
+                visibility.className = 'layer-action';
+                visibility.type = 'button';
+                visibility.title = layer.visible === false ? 'Show layer' : 'Hide layer';
+                visibility.setAttribute('aria-label', `${layer.visible === false ? 'Show' : 'Hide'} ${layer.name}`);
+                visibility.innerHTML = layer.visible === false
+                    ? '<i class="fas fa-eye-slash" aria-hidden="true"></i>'
+                    : '<i class="fas fa-eye" aria-hidden="true"></i>';
+                visibility.addEventListener('click', () => {
+                    flushHistoryCapture();
+                    layer.visible = layer.visible === false;
+                    renderTextLayers();
+                    recordHistoryState();
+                });
+                const lock = document.createElement('button');
+                lock.className = 'layer-action';
+                lock.type = 'button';
+                lock.title = layer.locked ? 'Unlock layer' : 'Lock layer';
+                lock.setAttribute('aria-label', `${layer.locked ? 'Unlock' : 'Lock'} ${layer.name}`);
+                lock.innerHTML = layer.locked
+                    ? '<i class="fas fa-lock" aria-hidden="true"></i>'
+                    : '<i class="fas fa-lock-open" aria-hidden="true"></i>';
+                lock.addEventListener('click', () => {
+                    flushHistoryCapture();
+                    layer.locked = !layer.locked;
+                    renderTextLayers();
+                    recordHistoryState();
+                });
+                item.append(select, visibility, lock);
                 const moveUp = document.createElement('button');
                 moveUp.className = 'layer-action';
                 moveUp.type = 'button';
@@ -3484,6 +3776,7 @@
                 wallpaperMaskGradientColor1: wallpaperMaskGradientColor1Input.value,
                 wallpaperMaskGradientColor2: wallpaperMaskGradientColor2Input.value,
                 wallpaperMaskBackgroundColor: wallpaperMaskBackgroundColorInput.value,
+                wallpaperUse: wallpaperUseInput.value,
                 wallpaperWidth: wallpaperSize.width,
                 wallpaperHeight: wallpaperSize.height,
                 designPreset: activePreset ? activePreset.dataset.preset : ''
@@ -3555,7 +3848,10 @@
                     await setImageSource(state.imageSource);
                 }
                 if (Array.isArray(state.layers) && state.layers.length) {
-                    textLayers = state.layers.map((layer) => Object.assign({}, layer));
+                    textLayers = state.layers.map((layer) => Object.assign({
+                        visible: true,
+                        locked: false
+                    }, layer));
                 } else {
                     textLayers = [
                         Object.assign({}, textLayers[0], {
@@ -3587,6 +3883,7 @@
                 imagePositionXInput.value = state.imagePositionX;
                 imagePositionYInput.value = state.imagePositionY;
                 imageZoomInput.value = state.imageZoom;
+                wallpaperUseInput.value = state.wallpaperUse || 'home-screen';
                 wallpaperImageTextMaskInput.checked = state.wallpaperImageTextMask === true;
                 wallpaperMaskImageOpacityInput.value = state.wallpaperMaskImageOpacity === undefined
                     ? '100'
@@ -3699,12 +3996,71 @@
             layer.fontFamily = fontFamilyInput.value;
             renderTextLayers();
         }
+
+        function setCanvasZoom(nextZoom) {
+            canvasZoom = Math.max(80, Math.min(125, nextZoom));
+            screenshotContainer.style.transform = '';
+            screenshotContainer.style.width = `${canvasZoom}%`;
+            screenshotContainer.style.maxWidth = canvasZoom > 100 ? 'none' : '';
+            canvasStage.dataset.zoomed = String(canvasZoom > 100);
+            canvasZoomValue.textContent = `${canvasZoom}%`;
+            canvasInstructions.textContent = canvasZoom > 100
+                ? 'Drag an empty area of the canvas to pan. Select text to edit or move it.'
+                : 'Drag text on the canvas to move it, or select a layer to edit it.';
+            window.requestAnimationFrame(() => {
+                canvasStage.scrollLeft = canvasZoom > 100
+                    ? Math.max(0, (canvasStage.scrollWidth - canvasStage.clientWidth) / 2)
+                    : 0;
+            });
+        }
         
         // Initialize
         async function init() {
             renderTextLayers();
             syncLayerControls();
             setSampleImageActive(0);
+            setCanvasZoom(100);
+            canvasZoomOutBtn.addEventListener('click', () => setCanvasZoom(canvasZoom - 10));
+            canvasZoomInBtn.addEventListener('click', () => setCanvasZoom(canvasZoom + 10));
+            canvasFitBtn.addEventListener('click', () => setCanvasZoom(100));
+            canvasStage.addEventListener('pointerdown', (event) => {
+                if (canvasZoom <= 100 || event.button !== 0 || event.target.closest('.text-layer')) {
+                    return;
+                }
+                isCanvasPanning = true;
+                canvasPanStartX = event.clientX;
+                canvasPanStartScrollLeft = canvasStage.scrollLeft;
+                canvasStage.classList.add('is-panning');
+                canvasStage.setPointerCapture(event.pointerId);
+                event.preventDefault();
+            });
+            canvasStage.addEventListener('pointermove', (event) => {
+                if (isCanvasPanning) {
+                    canvasStage.scrollLeft = canvasPanStartScrollLeft - (event.clientX - canvasPanStartX);
+                }
+            });
+            const stopCanvasPanning = () => {
+                isCanvasPanning = false;
+                canvasStage.classList.remove('is-panning');
+            };
+            canvasStage.addEventListener('pointerup', stopCanvasPanning);
+            canvasStage.addEventListener('pointercancel', stopCanvasPanning);
+            openLibraryBtn.addEventListener('click', openLibrary);
+            closeLibraryBtn.addEventListener('click', closeLibrary);
+            document.getElementById('libraryStartCreatingBtn').addEventListener('click', closeLibrary);
+            saveToLibraryBtn.addEventListener('click', async () => {
+                saveToLibraryBtn.disabled = true;
+                const originalLabel = saveToLibraryBtn.innerHTML;
+                saveToLibraryBtn.innerHTML = '<i class="fas fa-spinner fa-spin" aria-hidden="true"></i> Saving…';
+                try {
+                    await saveDesignToLibrary();
+                } catch (error) {
+                    setEditorStatus(error.message || 'The design could not be saved to your library.', true);
+                } finally {
+                    saveToLibraryBtn.disabled = false;
+                    saveToLibraryBtn.innerHTML = originalLabel;
+                }
+            });
             const requestedMode = new URLSearchParams(window.location.search).get('mode');
             const initialMode = requestedMode === 'wallpaper'
                 ? 'behind'
@@ -3760,6 +4116,11 @@
                 }
                 const layer = textLayers.find((item) => item.id === node.dataset.layerId);
                 if (!layer) {
+                    return;
+                }
+                if (layer.locked) {
+                    selectTextLayer(layer.id);
+                    setEditorStatus(`${layer.name} is locked. Unlock it in the Layers panel.`);
                     return;
                 }
                 selectTextLayer(layer.id);
@@ -4035,6 +4396,11 @@
             backgroundGradientColor2Input.addEventListener('input', updateCanvasBackground);
             wallpaperImageTextMaskInput.addEventListener('change', () => {
                 updateCanvasBackground();
+                recordHistoryState();
+            });
+            wallpaperUseInput.addEventListener('change', () => {
+                const destination = wallpaperUseInput.value === 'lock-screen' ? 'lock screen' : 'home screen';
+                setEditorStatus(`Wallpaper set for ${destination}. The selected destination does not change the canvas size.`);
                 recordHistoryState();
             });
             wallpaperMaskImageOpacityInput.addEventListener('input', updateWallpaperMaskImageOpacity);
@@ -4389,11 +4755,14 @@
             }
             if (!autosaveDatabasePromise) {
                 autosaveDatabasePromise = new Promise((resolve, reject) => {
-                    const request = indexedDB.open('textbi-editor-drafts', 1);
+                    const request = indexedDB.open('textbi-editor-drafts', 2);
                     request.onupgradeneeded = () => {
                         const database = request.result;
                         if (!database.objectStoreNames.contains('drafts')) {
                             database.createObjectStore('drafts');
+                        }
+                        if (!database.objectStoreNames.contains('library')) {
+                            database.createObjectStore('library', { keyPath: 'id' });
                         }
                     };
                     request.onsuccess = () => resolve(request.result);
@@ -4465,6 +4834,217 @@
                 request.onsuccess = () => resolve(request.result || null);
                 request.onerror = () => reject(new Error('The saved browser draft could not be read.'));
             });
+        }
+
+        async function createLibraryThumbnail() {
+            if (currentMode === 'behind' || backgroundModeInput.value === 'image') {
+                await waitForUploadedImage();
+            }
+            const originalWidth = hiddenCanvas.width;
+            const originalHeight = hiddenCanvas.height;
+            const width = 480;
+            const height = currentMode === 'logo' ? 480 : currentMode === 'banner' ? 270 :
+                Math.max(1, Math.round(width * wallpaperSize.height / wallpaperSize.width));
+            try {
+                hiddenCanvas.width = width;
+                hiddenCanvas.height = height;
+                hiddenCtx.imageSmoothingEnabled = true;
+                hiddenCtx.imageSmoothingQuality = 'high';
+                drawExportDesign(width, height, 'image/png');
+                const blob = await new Promise((resolve, reject) => {
+                    hiddenCanvas.toBlob((result) => {
+                        if (result) {
+                            resolve(result);
+                        } else {
+                            reject(new Error('A preview thumbnail could not be created.'));
+                        }
+                    }, 'image/png');
+                });
+                return await readBlobAsDataUrl(blob);
+            } finally {
+                hiddenCanvas.width = originalWidth;
+                hiddenCanvas.height = originalHeight;
+            }
+        }
+
+        async function saveDesignToLibrary() {
+            const project = await createAutosaveProject();
+            const projectBlob = new Blob([JSON.stringify(project)], { type: 'application/json' });
+            if (projectBlob.size > 50 * 1024 * 1024) {
+                throw new Error('This design is larger than the 50 MB library limit. Remove some custom fonts or use a smaller image.');
+            }
+
+            let thumbnail = '';
+            let thumbnailError = null;
+            try {
+                thumbnail = await createLibraryThumbnail();
+            } catch (error) {
+                thumbnailError = error;
+            }
+
+            const title = getTitleLayer().text.trim() || 'Untitled design';
+            const entry = {
+                id: `design-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+                name: title,
+                mode: currentMode,
+                updatedAt: new Date().toISOString(),
+                project,
+                thumbnail
+            };
+            const database = await openAutosaveDatabase();
+            await new Promise((resolve, reject) => {
+                const transaction = database.transaction('library', 'readwrite');
+                transaction.objectStore('library').put(entry);
+                transaction.oncomplete = () => resolve();
+                transaction.onerror = () => reject(new Error('This design could not be saved to your browser library. Your browser may be low on storage.'));
+                transaction.onabort = () => reject(new Error('This design could not be saved to your browser library. Your browser may be low on storage.'));
+            });
+            if (thumbnailError) {
+                setEditorStatus(`Saved “${title}” to your library, but its preview could not be generated: ${thumbnailError.message}`, true);
+            } else {
+                setEditorStatus(`Saved “${title}” to your browser library.`);
+            }
+        }
+
+        async function getLibraryEntries() {
+            const database = await openAutosaveDatabase();
+            return new Promise((resolve, reject) => {
+                const transaction = database.transaction('library', 'readonly');
+                const request = transaction.objectStore('library').getAll();
+                request.onsuccess = () => resolve(request.result || []);
+                request.onerror = () => reject(new Error('Saved designs could not be loaded from your browser library.'));
+            });
+        }
+
+        async function updateLibraryEntry(entry) {
+            const database = await openAutosaveDatabase();
+            return new Promise((resolve, reject) => {
+                const transaction = database.transaction('library', 'readwrite');
+                transaction.objectStore('library').put(entry);
+                transaction.oncomplete = () => resolve();
+                transaction.onerror = () => reject(new Error('This library item could not be updated.'));
+                transaction.onabort = () => reject(new Error('This library item could not be updated.'));
+            });
+        }
+
+        async function removeLibraryEntry(id) {
+            const database = await openAutosaveDatabase();
+            return new Promise((resolve, reject) => {
+                const transaction = database.transaction('library', 'readwrite');
+                transaction.objectStore('library').delete(id);
+                transaction.oncomplete = () => resolve();
+                transaction.onerror = () => reject(new Error('This library item could not be deleted.'));
+                transaction.onabort = () => reject(new Error('This library item could not be deleted.'));
+            });
+        }
+
+        function createLibraryButton(label, action, styleClass) {
+            const button = document.createElement('button');
+            button.className = `btn ${styleClass || 'btn-secondary'}`;
+            button.type = 'button';
+            button.textContent = label;
+            button.addEventListener('click', action);
+            return button;
+        }
+
+        async function openLibraryEntry(entry) {
+            try {
+                const validatedProject = validateProjectFile(entry.project);
+                await restoreEditorState(validatedProject.state);
+                editorHistory.length = 0;
+                editorFuture.length = 0;
+                initializeHistory();
+                scheduleAutosave();
+                closeLibrary();
+                setEditorStatus(`Opened “${entry.name}” from your library.`);
+            } catch (error) {
+                libraryStatus.textContent = `Could not open “${entry.name}”: ${error.message}`;
+            }
+        }
+
+        async function renderLibrary() {
+            libraryStatus.textContent = 'Loading saved designs…';
+            libraryGrid.replaceChildren();
+            try {
+                const entries = await getLibraryEntries();
+                entries.sort((first, second) => second.updatedAt.localeCompare(first.updatedAt));
+                entries.forEach((entry) => {
+                    const card = document.createElement('article');
+                    card.className = 'library-card';
+                    if (entry.thumbnail) {
+                        const preview = document.createElement('img');
+                        preview.className = 'library-card-preview';
+                        preview.src = entry.thumbnail;
+                        preview.alt = `Preview of ${entry.name}`;
+                        preview.loading = 'lazy';
+                        card.appendChild(preview);
+                    } else {
+                        const placeholder = document.createElement('div');
+                        placeholder.className = 'library-card-preview';
+                        placeholder.setAttribute('aria-hidden', 'true');
+                        card.appendChild(placeholder);
+                    }
+                    const copy = document.createElement('div');
+                    copy.className = 'library-card-copy';
+                    const title = document.createElement('h3');
+                    title.textContent = entry.name;
+                    const date = new Date(entry.updatedAt);
+                    const meta = document.createElement('p');
+                    meta.className = 'library-card-meta';
+                    meta.textContent = `${entry.mode === 'behind' ? 'Wallpaper' : entry.mode === 'banner' ? 'YouTube banner' : 'Logo'} · ${Number.isNaN(date.getTime()) ? 'Saved design' : `Saved ${date.toLocaleDateString()}`}`;
+                    const actions = document.createElement('div');
+                    actions.className = 'library-card-actions';
+                    actions.appendChild(createLibraryButton('Open', () => openLibraryEntry(entry), ''));
+                    actions.appendChild(createLibraryButton('Rename', async () => {
+                        const name = window.prompt('Name this design', entry.name);
+                        if (name === null || !name.trim()) {
+                            return;
+                        }
+                        entry.name = name.trim().slice(0, 80);
+                        entry.updatedAt = new Date().toISOString();
+                        try {
+                            await updateLibraryEntry(entry);
+                            await renderLibrary();
+                        } catch (error) {
+                            libraryStatus.textContent = error.message;
+                        }
+                    }));
+                    actions.appendChild(createLibraryButton('Delete', async () => {
+                        if (!window.confirm(`Delete “${entry.name}” from your library?`)) {
+                            return;
+                        }
+                        try {
+                            await removeLibraryEntry(entry.id);
+                            await renderLibrary();
+                        } catch (error) {
+                            libraryStatus.textContent = error.message;
+                        }
+                    }));
+                    copy.append(title, meta, actions);
+                    card.appendChild(copy);
+                    libraryGrid.appendChild(card);
+                });
+                libraryEmpty.hidden = entries.length !== 0;
+                libraryStatus.textContent = entries.length ? `${entries.length} saved design${entries.length === 1 ? '' : 's'}` : '';
+            } catch (error) {
+                libraryEmpty.hidden = true;
+                libraryStatus.textContent = error.message;
+            }
+        }
+
+        async function openLibrary() {
+            editorView.hidden = true;
+            libraryPage.hidden = false;
+            window.scrollTo(0, 0);
+            await renderLibrary();
+            closeLibraryBtn.focus();
+        }
+
+        function closeLibrary() {
+            libraryPage.hidden = true;
+            editorView.hidden = false;
+            window.scrollTo(0, 0);
+            openLibraryBtn.focus();
         }
 
         async function saveProjectFile() {
@@ -4542,6 +5122,7 @@
                 wallpaperMaskGradientColor1: '#FFD700',
                 wallpaperMaskGradientColor2: '#00BFFF',
                 wallpaperMaskBackgroundColor: wallpaperMaskBackgroundColorInput.defaultValue,
+                wallpaperUse: 'home-screen',
                 wallpaperWidth: wallpaperSize.width,
                 wallpaperHeight: wallpaperSize.height,
                 designPreset: ''
@@ -4750,6 +5331,10 @@
             if (state.wallpaperImageTextMask !== undefined && typeof state.wallpaperImageTextMask !== 'boolean') {
                 throw new Error('The project contains an invalid wallpaper text-mask setting.');
             }
+            const wallpaperUse = state.wallpaperUse === undefined ? 'home-screen' : state.wallpaperUse;
+            if (!['home-screen', 'lock-screen'].includes(wallpaperUse)) {
+                throw new Error('The project contains an invalid wallpaper destination.');
+            }
             const wallpaperMaskBackgroundMode = state.wallpaperMaskBackgroundMode === undefined
                 ? 'transparent'
                 : state.wallpaperMaskBackgroundMode;
@@ -4792,6 +5377,7 @@
                     snapToGrid: state.snapToGrid !== false,
                     showSafeArea: state.showSafeArea !== false,
                     wallpaperImageTextMask: state.wallpaperImageTextMask === true,
+                    wallpaperUse,
                     wallpaperMaskImageOpacity: String(state.wallpaperMaskImageOpacity === undefined
                         ? 100
                         : state.wallpaperMaskImageOpacity),
@@ -5441,8 +6027,8 @@
 
         function drawExportDesign(width, height, format) {
             const containerRect = screenshotContainer.getBoundingClientRect();
-            const previewWidth = Math.max(1, containerRect.width);
-            const previewHeight = Math.max(1, containerRect.height);
+            const previewWidth = Math.max(1, screenshotContainer.clientWidth);
+            const previewHeight = Math.max(1, screenshotContainer.clientHeight);
             const scale = width / previewWidth;
             const imageTextMask = currentMode === 'behind' && wallpaperImageTextMaskInput.checked;
             const background = currentMode === 'behind'
@@ -5617,7 +6203,8 @@
             const safeTitle = getTitleLayer().text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'design';
             const modeName = currentMode === 'behind' ? 'wallpaper' : currentMode === 'banner' ? 'youtube-banner' : 'logo';
             link.href = downloadUrl;
-            link.download = `textbi-${modeName}-${safeTitle}.${exportFormatInput.value === 'image/png' ? 'png' : 'jpg'}`;
+            const wallpaperDestination = currentMode === 'behind' ? `-${wallpaperUseInput.value}` : '';
+            link.download = `textbi-${modeName}${wallpaperDestination}-${safeTitle}.${exportFormatInput.value === 'image/png' ? 'png' : 'jpg'}`;
             document.body.appendChild(link);
             link.click();
             link.remove();

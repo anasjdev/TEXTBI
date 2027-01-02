@@ -19,6 +19,117 @@ test('favorite styles persist and their shortcut applies the preset', async ({ p
     await expect(page.locator('.design-preset[data-preset="sunset"]')).toHaveClass(/active/);
 });
 
+test('canvas zoom and layer visibility and lock controls work', async ({ page }) => {
+    await page.goto('/');
+    await page.getByRole('button', { name: 'Zoom canvas in' }).click();
+    await expect(page.locator('#canvasZoomValue')).toHaveText('110%');
+    await page.getByRole('button', { name: 'Fit canvas' }).click();
+    await expect(page.locator('#canvasZoomValue')).toHaveText('100%');
+
+    await page.getByRole('button', { name: 'Hide Title' }).click();
+    await expect(page.locator('#textBehind')).toBeHidden();
+    await page.getByRole('button', { name: 'Show Title' }).click();
+    await expect(page.locator('#textBehind')).toBeVisible();
+
+    await page.getByRole('button', { name: 'Lock Title' }).click();
+    await expect(page.getByRole('button', { name: 'Unlock Title' })).toBeVisible();
+    await page.getByRole('button', { name: 'Unlock Title' }).click();
+});
+
+test('canvas zoom stays inside its scroll area and saved designs reopen from the library', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto('/');
+    await page.getByLabel('Selected layer text').fill('MY DESIGN');
+    await page.getByRole('button', { name: 'Apply' }).click();
+    await page.getByRole('button', { name: 'Zoom canvas in' }).click();
+    const zoomBounds = await page.evaluate(() => {
+        const stage = document.querySelector('#canvasStage');
+        const canvas = document.querySelector('#screenshotContainer');
+        return {
+            widthRatio: canvas.getBoundingClientRect().width / stage.clientWidth,
+            pageOverflow: document.documentElement.scrollWidth > document.documentElement.clientWidth,
+            stageCanScroll: stage.scrollWidth > stage.clientWidth
+        };
+    });
+    expect(zoomBounds.widthRatio).toBeGreaterThan(1);
+    expect(zoomBounds.stageCanScroll).toBe(true);
+    expect(zoomBounds.pageOverflow).toBe(false);
+
+    await page.getByRole('button', { name: 'Save design to library' }).click();
+    await expect(page.locator('#editorStatus')).toContainText('Saved “MY DESIGN”');
+    await page.reload();
+    await page.getByRole('button', { name: 'Open saved designs library' }).click();
+    await expect(page.locator('.library-card')).toHaveCount(1);
+    await expect(page.locator('.library-card h3')).toHaveText('MY DESIGN');
+    await expect(page.locator('.library-card-preview')).toHaveAttribute('src', /^data:image\/png;base64,/);
+
+    page.once('dialog', (dialog) => dialog.accept('Campaign art'));
+    await page.getByRole('button', { name: 'Rename', exact: true }).click();
+    await expect(page.locator('.library-card h3')).toHaveText('Campaign art');
+    await page.getByRole('button', { name: 'Open', exact: true }).click();
+    await expect(page.locator('#editorView')).toBeVisible();
+    await expect(page.getByLabel('Selected layer text')).toHaveValue('MY DESIGN');
+    await page.getByRole('button', { name: 'Open saved designs library' }).click();
+    page.once('dialog', (dialog) => dialog.accept());
+    await page.getByRole('button', { name: 'Delete', exact: true }).click();
+    await expect(page.locator('#libraryEmpty')).toBeVisible();
+});
+
+test('toolbar labels stay separated and zoomed canvas can be panned', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto('/');
+    const toolbarButtons = await page.locator('#editorView .editor-toolbar button:visible').evaluateAll((buttons) =>
+        buttons.map((button) => {
+            const rect = button.getBoundingClientRect();
+            return { left: rect.left, right: rect.right, top: rect.top, bottom: rect.bottom };
+        })
+    );
+    expect(toolbarButtons.length).toBeGreaterThan(5);
+    for (let first = 0; first < toolbarButtons.length; first += 1) {
+        for (let second = first + 1; second < toolbarButtons.length; second += 1) {
+            const a = toolbarButtons[first];
+            const b = toolbarButtons[second];
+            const overlaps = a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+            expect(overlaps, `toolbar buttons ${first} and ${second} should not overlap`).toBe(false);
+        }
+    }
+
+    await page.getByRole('button', { name: 'Zoom canvas in' }).click();
+    const initialScroll = await page.locator('#canvasStage').evaluate((stage) => stage.scrollLeft);
+    const bounds = await page.locator('#screenshotContainer').boundingBox();
+    const stageBounds = await page.locator('#canvasStage').boundingBox();
+    const dragStartX = Math.max(bounds.x, stageBounds.x) + 12;
+    await page.mouse.move(dragStartX, bounds.y + 12);
+    await page.mouse.down();
+    await page.mouse.move(dragStartX - 40, bounds.y + 12);
+    await page.mouse.up();
+    await expect.poll(() => page.locator('#canvasStage').evaluate((stage) => stage.scrollLeft)).toBeGreaterThan(initialScroll);
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.reload();
+    const mobileToolbar = await page.evaluate(() => ({
+        height: document.querySelector('.editor-toolbar').getBoundingClientRect().height,
+        viewport: document.documentElement.clientWidth,
+        pageWidth: document.documentElement.scrollWidth,
+        buttons: Array.from(document.querySelectorAll('.editor-toolbar button'))
+            .filter((button) => button.getClientRects().length > 0)
+            .map((button) => {
+            const rect = button.getBoundingClientRect();
+            return { left: rect.left, right: rect.right, top: rect.top, bottom: rect.bottom };
+        })
+    }));
+    expect(mobileToolbar.height).toBeLessThanOrEqual(120);
+    expect(mobileToolbar.pageWidth).toBeLessThanOrEqual(mobileToolbar.viewport);
+    for (let first = 0; first < mobileToolbar.buttons.length; first += 1) {
+        for (let second = first + 1; second < mobileToolbar.buttons.length; second += 1) {
+            const a = mobileToolbar.buttons[first];
+            const b = mobileToolbar.buttons[second];
+            const overlaps = a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+            expect(overlaps, `mobile toolbar buttons ${first} and ${second} should not overlap`).toBe(false);
+        }
+    }
+});
+
 test('logo PNG transparency and JPEG background match their previews', async ({ page }) => {
     await page.goto('/');
     await page.getByRole('tab', { name: 'Logo' }).click();
@@ -82,6 +193,66 @@ test('wallpaper dimensions are device-based and banner dimensions stay fixed', a
 
     await page.getByRole('tab', { name: 'YouTube Banner' }).click();
     await expect(page.locator('#canvasDimensions')).toHaveText('2560 × 1440 px');
+});
+
+test('YouTube safe-area guide scales from official dimensions on desktop and tablet previews', async ({ page }) => {
+    for (const viewport of [{ width: 1280, height: 900 }, { width: 820, height: 1180 }]) {
+        await page.setViewportSize(viewport);
+        await page.goto('/?mode=banner');
+        const guide = await page.evaluate(() => {
+            const canvas = document.querySelector('#screenshotContainer').getBoundingClientRect();
+            const area = document.querySelector('#safeAreaGuide').getBoundingClientRect();
+            return {
+                width: area.width / canvas.width * 2560,
+                height: area.height / canvas.height * 1440,
+                left: (area.left - canvas.left) / canvas.width * 2560,
+                top: (area.top - canvas.top) / canvas.height * 1440
+            };
+        });
+        expect(Math.abs(guide.width - 1543.75)).toBeLessThan(1);
+        expect(Math.abs(guide.height - 422.5)).toBeLessThan(1);
+        expect(Math.abs(guide.left - 508.125)).toBeLessThan(1);
+        expect(Math.abs(guide.top - 508.75)).toBeLessThan(1);
+        await expect(page.locator('#canvasDimensions')).toHaveText('2560 × 1440 px');
+    }
+});
+
+test('wallpaper destination persists, loads old projects safely, and labels exports', async ({ page }) => {
+    await page.goto('/?mode=wallpaper');
+    const initialDimensions = await page.locator('#canvasDimensions').textContent();
+    await page.locator('#wallpaperUse').selectOption('lock-screen');
+    await expect(page.locator('#canvasDimensions')).toHaveText(initialDimensions);
+    await expect(page.locator('#undoBtn')).toBeEnabled();
+    await page.locator('#undoBtn').click();
+    await expect(page.locator('#wallpaperUse')).toHaveValue('home-screen');
+
+    await page.locator('#wallpaperUse').selectOption('lock-screen');
+    const [projectDownload] = await Promise.all([
+        page.waitForEvent('download'),
+        page.getByRole('button', { name: 'Save project as JSON' }).click()
+    ]);
+    const project = JSON.parse(fs.readFileSync(await projectDownload.path(), 'utf8'));
+    expect(project.state.wallpaperUse).toBe('lock-screen');
+
+    delete project.state.wallpaperUse;
+    await page.locator('#projectFileInput').setInputFiles({
+        name: 'legacy-textbi-project.json',
+        mimeType: 'application/json',
+        buffer: Buffer.from(JSON.stringify(project))
+    });
+    await expect(page.locator('#wallpaperUse')).toHaveValue('home-screen');
+
+    await page.locator('#wallpaperUse').selectOption('lock-screen');
+    await page.waitForTimeout(1100);
+    await page.reload();
+    await expect(page.locator('#wallpaperUse')).toHaveValue('lock-screen');
+    await page.locator('#downloadBtn').click();
+    await expect(page.locator('#finalDownloadBtn')).toBeEnabled();
+    const [imageDownload] = await Promise.all([
+        page.waitForEvent('download'),
+        page.locator('#finalDownloadBtn').click()
+    ]);
+    expect(imageDownload.suggestedFilename()).toContain('lock-screen');
 });
 
 test('full-size banner PNG export stays within the 15 second smoke threshold', async ({ page }) => {
