@@ -60,6 +60,28 @@ const customCreativePalettes = [
     ['#CAF0F8', '#FF6B6B'],
     ['#D8F3DC', '#95D5B2']
 ];
+const gradientBackgroundPalettes = [
+    ['#111827', '#4F46E5'],
+    ['#0F172A', '#0E7490'],
+    ['#312E81', '#BE185D'],
+    ['#1E1B4B', '#9333EA'],
+    ['#7C2D12', '#F97316'],
+    ['#14532D', '#0F766E'],
+    ['#0F172A', '#1D4ED8'],
+    ['#4C1D95', '#BE123C'],
+    ['#134E4A', '#0E7490'],
+    ['#3F1D2E', '#BE185D'],
+    ['#422006', '#CA8A04'],
+    ['#172554', '#4338CA'],
+    ['#052E16', '#15803D'],
+    ['#1F2937', '#7C3AED'],
+    ['#4A044E', '#C026D3'],
+    ['#164E63', '#0891B2'],
+    ['#7F1D1D', '#B91C1C'],
+    ['#172554', '#0F766E'],
+    ['#3B0764', '#7E22CE'],
+    ['#374151', '#475569']
+];
 const imageNames = ['mountain', 'night-sky', 'lake', 'sunset', 'forest'];
 const internetPhotos = {
     'red-rock-road.jpg': 'desert canyon road',
@@ -221,6 +243,12 @@ function buildSamples() {
                 ? (transparentLogo ? 'transparent' : backgroundPhoto ? 'image' : style.mode)
                 : (backgroundPhoto ? 'image' : style.mode);
         const maskBackground = transparentMask ? 'transparent' : index === 9 ? 'solid' : 'gradient';
+        const backgroundGradient = background === 'gradient'
+            ? gradientBackgroundPalettes[(index + (group.category === 'logo' ? 2 : 8)) % gradientBackgroundPalettes.length]
+            : null;
+        const maskGradient = imageMask && maskBackground === 'gradient'
+            ? gradientBackgroundPalettes[(index * 3 + 4) % gradientBackgroundPalettes.length]
+            : null;
         const imageIndex = index % imageNames.length;
         const font = style ? style.font : fontOptions[0];
         const strokeWidth = index % 6 === 3 ? 2 : 0;
@@ -288,6 +316,8 @@ function buildSamples() {
             imageSource: backgroundPhoto ? 'Unsplash' : group.category === 'wallpaper' ? 'TextBI sample image' : 'not applicable',
             background,
             backgroundColor: style ? style.background : '#172554',
+            backgroundGradientColor1: backgroundGradient ? backgroundGradient[0] : null,
+            backgroundGradientColor2: backgroundGradient ? backgroundGradient[1] : null,
             colorOne: palette[0],
             colorTwo: palette[1],
             fillMode: 'split',
@@ -299,6 +329,8 @@ function buildSamples() {
             imageMask,
             maskBackground,
             maskBackgroundColor: '#172554',
+            maskGradientColor1: maskGradient ? maskGradient[0] : null,
+            maskGradientColor2: maskGradient ? maskGradient[1] : null,
             maskOpacity: 100,
             strokeWidth,
             strokeColor: '#08111f',
@@ -348,6 +380,10 @@ async function configureSample(page, sample) {
                 document.querySelector('#editorStatus').textContent === 'Background image ready.';
         }, sample.backgroundPhoto, { timeout: 30000 });
     } else {
+        const sampleLibrary = page.locator('#sampleLibraryPanel');
+        if (!(await sampleLibrary.evaluate((panel) => panel.open))) {
+            await sampleLibrary.locator('summary').click();
+        }
         const sampleImage = page.locator('.sample-images .sample-img').nth(sample.imageIndex);
         await sampleImage.click();
         await page.waitForFunction(() => {
@@ -382,12 +418,19 @@ async function configureSample(page, sample) {
             await setRange(page, '#wallpaperMaskImageOpacity', sample.maskOpacity);
             if (sample.maskBackground === 'solid') {
                 await setColor(page, '#wallpaperMaskBackgroundColor', sample.maskBackgroundColor);
+            } else if (sample.maskBackground === 'gradient') {
+                await setColor(page, '#wallpaperMaskGradientColor1', sample.maskGradientColor1);
+                await setColor(page, '#wallpaperMaskGradientColor2', sample.maskGradientColor2);
             }
         } else {
             await maskControl.uncheck();
         }
     } else {
         await page.locator('#backgroundMode').selectOption(sample.background);
+        if (sample.background === 'gradient') {
+            await setColor(page, '#backgroundGradientColor1', sample.backgroundGradientColor1);
+            await setColor(page, '#backgroundGradientColor2', sample.backgroundGradientColor2);
+        }
     }
 
     if (sample.subtitle) {

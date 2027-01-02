@@ -1841,11 +1841,58 @@
             display: grid;
             grid-template-columns: repeat(auto-fill, minmax(88px, 1fr));
             gap: 12px;
-            max-height: 410px;
-            overflow-y: auto;
-            overscroll-behavior: contain;
             padding: 8px 4px 8px 0;
-            margin-top: 10px;
+            margin: 10px 0 0;
+        }
+
+        .sample-library-panel {
+            margin-top: 14px;
+            border: 1px solid rgba(148, 163, 184, 0.28);
+            border-radius: 12px;
+            background: rgba(10, 17, 29, 0.48);
+        }
+
+        .sample-library-panel > summary {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 12px;
+            color: #f1f5f9;
+            font-weight: 650;
+            cursor: pointer;
+            list-style: none;
+        }
+
+        .sample-library-panel > summary::-webkit-details-marker {
+            display: none;
+        }
+
+        .sample-library-panel > summary::after {
+            flex: 0 0 auto;
+            color: #f5d76e;
+            content: "+";
+            font-size: 1.2rem;
+            line-height: 1;
+        }
+
+        .sample-library-panel[open] > summary {
+            border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+        }
+
+        .sample-library-panel[open] > summary::after {
+            content: "−";
+        }
+
+        .sample-library-summary-count {
+            margin-left: auto;
+            color: #b8c2d6;
+            font-size: 0.78rem;
+            font-weight: 500;
+        }
+
+        .sample-library-content {
+            padding: 0 12px 12px;
         }
 
         .sample-photo-card {
@@ -2078,8 +2125,8 @@
 
         .wallpaper-device-preview {
             position: relative;
-            width: min(240px, 68vw);
-            aspect-ratio: 9 / 19.5;
+            width: min(calc(240px * var(--phone-preview-scale, 1)), 78vw);
+            aspect-ratio: var(--phone-preview-aspect, 9 / 19.5);
             padding: 8px;
             border: 2px solid #596174;
             border-radius: 34px;
@@ -2115,8 +2162,8 @@
         }
 
         .wallpaper-device-preview[data-frame="phone"][data-orientation="landscape"] {
-            width: min(420px, 78vw);
-            aspect-ratio: 19.5 / 9;
+            width: min(calc(420px * var(--phone-preview-scale, 1)), 78vw);
+            aspect-ratio: var(--phone-preview-aspect, 19.5 / 9);
             border-radius: 28px;
         }
 
@@ -3726,31 +3773,38 @@
                 </button>
                 <input type="file" id="imageUpload" accept="image/png,image/jpeg,image/webp,image/gif" class="hidden">
                 <p class="helper-text">Your images stay in this browser. Supported formats: JPEG, PNG, WebP, or GIF (up to 20 MB).</p>
-                <p class="helper-text" style="margin-top: 15px; text-align: center;">Or choose from the free photo library:</p>
-                <div class="sample-library-tools">
-                    <div>
-                        <label for="sampleImageSearch">Search photos</label>
-                        <input id="sampleImageSearch" type="search" placeholder="Try “ocean” or “coffee”" autocomplete="off">
+                <details class="sample-library-panel" id="sampleLibraryPanel">
+                    <summary>
+                        <span><i class="fas fa-images" aria-hidden="true"></i> Browse sample photos</span>
+                        <span class="sample-library-summary-count">29 free images</span>
+                    </summary>
+                    <div class="sample-library-content">
+                        <div class="sample-library-tools">
+                            <div>
+                                <label for="sampleImageSearch">Search photos</label>
+                                <input id="sampleImageSearch" type="search" placeholder="Try “ocean” or “coffee”" autocomplete="off">
+                            </div>
+                            <div>
+                                <label for="sampleImageCategory">Category</label>
+                                <select id="sampleImageCategory">
+                                    <option value="all">All photos</option>
+                                    <option value="nature">Nature</option>
+                                    <option value="landscapes">Landscapes</option>
+                                    <option value="flowers">Flowers</option>
+                                    <option value="water">Water</option>
+                                    <option value="travel">Travel</option>
+                                    <option value="architecture">Architecture</option>
+                                    <option value="food">Food &amp; drink</option>
+                                    <option value="city">Cities</option>
+                                    <option value="night">Night sky</option>
+                                </select>
+                            </div>
+                        </div>
+                        <p class="sample-library-count" id="sampleImageCount" role="status" aria-live="polite"></p>
+                        <div class="sample-images" role="group" aria-label="Free sample background photos"></div>
+                        <p class="helper-text">Free Unsplash photos under the Unsplash License. Photographer links open the source page; other credits open license details. Some photos require an internet connection.</p>
                     </div>
-                    <div>
-                        <label for="sampleImageCategory">Category</label>
-                        <select id="sampleImageCategory">
-                            <option value="all">All photos</option>
-                            <option value="nature">Nature</option>
-                            <option value="landscapes">Landscapes</option>
-                            <option value="flowers">Flowers</option>
-                            <option value="water">Water</option>
-                            <option value="travel">Travel</option>
-                            <option value="architecture">Architecture</option>
-                            <option value="food">Food &amp; drink</option>
-                            <option value="city">Cities</option>
-                            <option value="night">Night sky</option>
-                        </select>
-                    </div>
-                </div>
-                <p class="sample-library-count" id="sampleImageCount" role="status" aria-live="polite"></p>
-                <div class="sample-images" role="group" aria-label="Free sample background photos"></div>
-                <p class="helper-text">Free Unsplash photos under the Unsplash License. Photographer links open the source page; other credits open license details. Some photos require an internet connection.</p>
+                </details>
             </div>
 
             <div class="control-group image-framing-controls" id="imageFramingControls">
@@ -3806,6 +3860,7 @@
                     </div>
                 </div>
                 <p class="helper-text">Choose the current screen, a published Apple display size, or custom dimensions for other devices. The preview frame is illustrative; the downloaded image keeps the exact pixel size shown above.</p>
+                <p class="helper-text" id="wallpaperDimensionHint" aria-live="polite">The canvas dimensions update with the selected device; the export preview scales to the selected display size.</p>
             </div>
 
             <div class="control-group wallpaper-controls">
@@ -4842,6 +4897,7 @@
         const imageFramingControls = document.getElementById('imageFramingControls');
         const wallpaperUseInput = document.getElementById('wallpaperUse');
         const wallpaperTargetDeviceInput = document.getElementById('wallpaperTargetDevice');
+        const wallpaperDimensionHint = document.getElementById('wallpaperDimensionHint');
         const wallpaperOrientationControls = document.getElementById('wallpaperOrientationControls');
         const wallpaperOrientationInput = document.getElementById('wallpaperOrientation');
         const wallpaperCustomSizeControls = document.getElementById('wallpaperCustomSizeControls');
@@ -5051,10 +5107,10 @@
         let currentMode = "behind";
         const maximumWallpaperDimension = 8192;
         const wallpaperDeviceProfiles = Object.freeze({
-            'iphone-18-pro': { name: 'iPhone 18 Pro', width: 1206, height: 2622, frame: 'phone' },
-            'iphone-18-pro-max': { name: 'iPhone 18 Pro Max', width: 1320, height: 2868, frame: 'phone' },
-            'iphone-air': { name: 'iPhone Air', width: 1260, height: 2736, frame: 'phone' },
-            'iphone-17': { name: 'iPhone 17', width: 1206, height: 2622, frame: 'phone' },
+            'iphone-18-pro': { name: 'iPhone 18 Pro', width: 1206, height: 2622, screenInches: 6.3, frame: 'phone' },
+            'iphone-18-pro-max': { name: 'iPhone 18 Pro Max', width: 1320, height: 2868, screenInches: 6.9, frame: 'phone' },
+            'iphone-air': { name: 'iPhone Air', width: 1260, height: 2736, screenInches: 6.5, frame: 'phone' },
+            'iphone-17': { name: 'iPhone 17', width: 1206, height: 2622, screenInches: 6.3, frame: 'phone' },
             'ipad-pro-11': { name: '11-inch iPad Pro', width: 1668, height: 2420, frame: 'tablet' },
             'ipad-pro-13': { name: '13-inch iPad Pro', width: 2064, height: 2752, frame: 'tablet' }
         });
@@ -5152,6 +5208,21 @@
                     ? 'Custom'
                     : `${profile.name} · ${wallpaperOrientationInput.value}`;
             canvasDimensions.textContent = `${wallpaperSize.width.toLocaleString()} × ${wallpaperSize.height.toLocaleString()} px · ${targetLabel}`;
+            if (target === 'custom') {
+                wallpaperDimensionHint.textContent = `The canvas and exported image use the custom size of ${wallpaperSize.width.toLocaleString()} × ${wallpaperSize.height.toLocaleString()} px.`;
+            } else if (profile && profile.frame === 'phone') {
+                const sameResolutionPhones = Object.entries(wallpaperDeviceProfiles)
+                    .filter(([device, candidate]) => device !== target &&
+                        candidate.frame === 'phone' &&
+                        candidate.width === profile.width &&
+                        candidate.height === profile.height)
+                    .map(([, candidate]) => candidate.name);
+                wallpaperDimensionHint.textContent = sameResolutionPhones.length
+                    ? `${profile.name} and ${sameResolutionPhones.join(' and ')} share ${profile.width.toLocaleString()} × ${profile.height.toLocaleString()} px; their export dimensions and preview size are the same.`
+                    : `The export uses ${wallpaperSize.width.toLocaleString()} × ${wallpaperSize.height.toLocaleString()} px, and the preview frame scales to the ${profile.screenInches}-inch ${profile.name} display.`;
+            } else {
+                wallpaperDimensionHint.textContent = 'The canvas dimensions update with the selected device; the export preview scales to the selected display size.';
+            }
             setCanvasZoom(canvasZoom);
         }
 
@@ -8319,6 +8390,17 @@
                 wallpaperPreviewOrientation = wallpaperPreviewOrientation ||
                     (wallpaperSize.width > wallpaperSize.height ? 'landscape' : 'portrait');
                 wallpaperDevicePreview.dataset.orientation = wallpaperPreviewOrientation;
+                const phoneProfile = profile && profile.frame === 'phone' &&
+                    wallpaperDevicePreview.dataset.frame === 'phone' ? profile : null;
+                const phonePortraitAspect = phoneProfile ? phoneProfile.width / phoneProfile.height : 9 / 19.5;
+                const phonePreviewAspect = wallpaperPreviewOrientation === 'landscape'
+                    ? 1 / phonePortraitAspect
+                    : phonePortraitAspect;
+                wallpaperDevicePreview.style.setProperty(
+                    '--phone-preview-scale',
+                    String(phoneProfile ? phoneProfile.screenInches / 6.3 : 1)
+                );
+                wallpaperDevicePreview.style.setProperty('--phone-preview-aspect', String(phonePreviewAspect));
                 const isDesktopPreview = wallpaperDevicePreview.dataset.frame === 'desktop';
                 const isDesktopLockScreen = isDesktopPreview && wallpaperUseInput.value === 'lock-screen';
                 const isTabletPreview = wallpaperDevicePreview.dataset.frame === 'tablet';
@@ -8353,7 +8435,7 @@
                         ? isDesktopLockScreen
                             ? 'Illustrative macOS login screen using your exported wallpaper as its background. The user, password prompt, display frame, and controls are simulated; macOS appearance varies by account and settings.'
                             : 'Illustrative macOS desktop with your exported wallpaper as the background. The display frame, desktop items, menu bar, and Dock are preview-only; macOS wallpaper scaling and desktop settings can vary.'
-                        : `Illustrative ${wallpaperDevicePreview.dataset.frame} ${wallpaperUseInput.value === 'lock-screen' ? 'Lock Screen' : 'Home Screen'} in ${wallpaperPreviewOrientation}. Device frame and system UI are preview-only; operating-system layout and wallpaper scaling vary by device and settings.`;
+                        : `Illustrative ${wallpaperDevicePreview.dataset.frame} ${wallpaperUseInput.value === 'lock-screen' ? 'Lock Screen' : 'Home Screen'} in ${wallpaperPreviewOrientation}${phoneProfile ? ` for the ${phoneProfile.screenInches}-inch ${phoneProfile.name}` : ''}. Device frame and system UI are preview-only; operating-system layout and wallpaper scaling vary by device and settings.`;
             } else if (currentMode === 'logo') {
                 const shape = logoPreviewShapeInput.value;
                 logoPreviewFrame.dataset.shape = shape;

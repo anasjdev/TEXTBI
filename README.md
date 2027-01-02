@@ -7,11 +7,11 @@ Free wallpaper, YouTube banner, and text logo maker. Design device artwork onlin
 
 ## Features
 
-- **Wallpaper:** Portrait canvases fit the editor preview height; text layers auto-fit when target dimensions change. Export for the current screen, select an Apple phone/tablet resolution, or enter custom dimensions (up to 8192 px per edge); preview on a phone, tablet, or illustrative Mac desktop with desktop items and a bottom Dock. Use the rotate icon to compare portrait and landscape phone/tablet mockups without changing exported pixels. Choose Home Screen, Lock Screen, Mac desktop, or Mac login-screen preview in the export simulation; destination choices are saved with the project and never change the exported pixel dimensions. Preview system UI and wallpaper positioning vary by device and settings.
+- **Wallpaper:** Portrait canvases fit the editor preview height; text layers auto-fit when target dimensions change. Export for the current screen, select an Apple phone/tablet resolution, or enter custom dimensions (up to 8192 px per edge); preview on a phone, tablet, or illustrative Mac desktop with desktop items and a bottom Dock. iPhone mockups scale to the selected display size, and models sharing a resolution are identified. Use the rotate icon to compare portrait and landscape phone/tablet mockups without changing exported pixels. Choose Home Screen, Lock Screen, Mac desktop, or Mac login-screen preview in the export simulation; destination choices are saved with the project and never change the exported pixel dimensions. Preview system UI and wallpaper positioning vary by device and settings.
 - **Logo:** Create a 1024 × 1024 px design, including transparent PNG backgrounds.
 - **YouTube Banner:** Design at 2560 × 1440 px with a centered guide scaled from YouTube's published minimum safe area (about 1544 × 423 px).
 - **Responsive editing:** Keep the desktop preview pinned beside the controls while scrolling through settings. New and imported titles fit the canvas automatically; manual resizing can extend beyond the canvas without wrapping or distorting the color groups. Short names use balanced color groups.
-- **Custom designs:** Choose sample or local backgrounds; adjust title, typeface, colors, and banner subtitle.
+- **Custom designs:** Choose sample or local backgrounds; adjust title, typeface, colors, and banner subtitle. The searchable photo library is in its own collapsible panel and scrolls with the page.
 - **Image framing:** Reposition and zoom/crop image backgrounds; a small base crop keeps both position sliders useful, and zoom adds more crop room.
 - **Undo and redo:** Reverse recent editor changes with the toolbar or Ctrl/Cmd+Z and Ctrl/Cmd+Y shortcuts.
 - **Text layers:** Add, duplicate, delete, reorder, and independently position titles and subtitles. Drag layers in the preview with the grab cursor, or use exact coordinates and position sliders.
@@ -46,7 +46,7 @@ npm test
 
 The suite checks favorite persistence and keyboard activation, export dismissal and sharing, PNG/JPEG dimensions and transparency, banner export performance, responsive overflow, page metadata and canonical URLs, robots.txt and sitemap routes, structured data, internal links, and local example images. GitHub Actions runs the same tests on pushes and pull requests.
 
-The 60-file design showcase was exported through the actual editor. Some examples use the editor's sample images; others use bundled Unsplash photos matched to the design subject. To regenerate it after changing editor rendering or sample definitions, install Playwright Chromium as above and run `npm run showcase:generate`; the command writes compressed image exports and `assets/showcase/samples.json`.
+The 60-file design showcase was exported through the actual editor. Some examples use the editor's sample images; others use bundled Unsplash photos matched to the design subject. Gradient canvas and image-mask examples use varied mixed-color stops. To regenerate it after changing editor rendering or sample definitions, install Playwright Chromium as above and run `npm run showcase:generate`; the command writes compressed image exports and `assets/showcase/samples.json`.
 
 ## Search visibility
 

@@ -395,6 +395,24 @@ test('wallpaper dimensions are device-based and banner dimensions stay fixed', a
     });
     await expect(page.locator('#canvasDimensions')).toHaveText(wallpaperLabel);
 
+    await page.locator('#wallpaperTargetDevice').selectOption('iphone-17');
+    await expect(page.locator('#canvasDimensions')).toHaveText('1,206 × 2,622 px · iPhone 17 · portrait');
+    await expect(page.locator('#wallpaperDimensionHint')).toContainText('share 1,206 × 2,622 px');
+    await page.locator('#wallpaperTargetDevice').selectOption('iphone-18-pro-max');
+    await expect(page.locator('#canvasDimensions')).toHaveText('1,320 × 2,868 px · iPhone 18 Pro Max · portrait');
+    await expect(page.locator('#wallpaperDimensionHint')).toContainText('6.9-inch iPhone 18 Pro Max');
+    await page.locator('#downloadBtn').click();
+    await expect(page.locator('#exportDescription')).toContainText('PNG · 1,320 × 2,868 px');
+    await expect(page.locator('#exportPreviewNote')).toContainText('6.9-inch iPhone 18 Pro Max');
+    const proMaxPreview = await page.locator('#wallpaperDevicePreview').boundingBox();
+    expect(proMaxPreview.width).toBeGreaterThan(260);
+    const exportedDimensions = await page.locator('#wallpaperMockupImage').evaluate(async (image) => {
+        const bitmap = await createImageBitmap(await fetch(image.src).then((response) => response.blob()));
+        return { width: bitmap.width, height: bitmap.height };
+    });
+    expect(exportedDimensions).toEqual({ width: 1320, height: 2868 });
+    await page.locator('#cancelExportBtn').click();
+
     await page.getByRole('tab', { name: 'YouTube Banner' }).click();
     await expect(page.locator('#canvasDimensions')).toHaveText('2560 × 1440 px');
 });
@@ -1192,6 +1210,7 @@ test('sample photo library is searchable, filterable, credited, and selectable',
     await expect(page.locator('.sample-img')).toHaveCount(29);
     await expect(page.locator('.sample-photo-credit')).toHaveCount(29);
     await expect(page.locator('#sampleImageCount')).toHaveText('29 of 29 photos');
+    await page.locator('#sampleLibraryPanel > summary').click();
     const unavailableRemotePhotos = await page.evaluate(async () => {
         const remotePhotos = window.TEXTBI_SAMPLE_LIBRARY.filter((photo) => photo.src.startsWith('https://'));
         const results = await Promise.all(remotePhotos.map((photo) => new Promise((resolve) => {
@@ -1213,9 +1232,17 @@ test('sample photo library is searchable, filterable, credited, and selectable',
     expect(unavailableRemotePhotos).toEqual([]);
     const libraryBounds = await page.locator('.sample-images').evaluate((grid) => ({
         width: grid.clientWidth,
-        contentWidth: grid.scrollWidth
+        contentWidth: grid.scrollWidth,
+        overflowY: getComputedStyle(grid).overflowY
     }));
     expect(libraryBounds.contentWidth).toBeLessThanOrEqual(libraryBounds.width);
+    expect(libraryBounds.overflowY).toBe('visible');
+    await page.locator('.sample-img').first().scrollIntoViewIfNeeded();
+    const galleryScrollTop = await page.evaluate(() => window.scrollY);
+    const firstSampleBounds = await page.locator('.sample-img').first().boundingBox();
+    await page.mouse.move(firstSampleBounds.x + firstSampleBounds.width / 2, firstSampleBounds.y + firstSampleBounds.height / 2);
+    await page.mouse.wheel(0, 350);
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(galleryScrollTop);
 
     await page.getByLabel('Category').selectOption('flowers');
     await expect(page.locator('#sampleImageCount')).toHaveText('4 of 29 photos');
@@ -1268,6 +1295,25 @@ test('showcase presents 60 real exports with working category and effect filters
         'sunset', 'ocean', 'mono', 'neon', 'rose', 'forest', 'midnight'
     ]));
     expect(new Set(samples.map((sample) => `${sample.colorOne}|${sample.colorTwo}`)).size).toBeGreaterThan(10);
+    const gradientSamples = samples.filter((sample) => sample.background === 'gradient');
+    expect(gradientSamples.length).toBeGreaterThan(10);
+    expect(new Set(gradientSamples.map((sample) =>
+        `${sample.backgroundGradientColor1}|${sample.backgroundGradientColor2}`
+    )).size).toBeGreaterThan(10);
+    for (const sample of gradientSamples) {
+        expect(sample.backgroundGradientColor1).toMatch(/^#[0-9A-F]{6}$/i);
+        expect(sample.backgroundGradientColor2).toMatch(/^#[0-9A-F]{6}$/i);
+        expect(sample.backgroundGradientColor1).not.toBe(sample.backgroundGradientColor2);
+    }
+    const gradientMaskSamples = samples.filter((sample) =>
+        sample.imageMask && sample.maskBackground === 'gradient'
+    );
+    expect(gradientMaskSamples.length).toBeGreaterThan(1);
+    for (const sample of gradientMaskSamples) {
+        expect(sample.maskGradientColor1).toMatch(/^#[0-9A-F]{6}$/i);
+        expect(sample.maskGradientColor2).toMatch(/^#[0-9A-F]{6}$/i);
+        expect(sample.maskGradientColor1).not.toBe(sample.maskGradientColor2);
+    }
     expect(samples.every((sample) => sample.textOpacity === (sample.id === '001' ? 90 : 100))).toBe(true);
     expect(samples.filter((sample) => sample.exportFormat === 'image/png')).toHaveLength(4);
     const photoBackedSamples = samples.filter((sample) => sample.backgroundPhoto);
