@@ -23,7 +23,7 @@
   </url>
   <url>
     <loc>https://anasjdev.github.io/TEXTBI/youtube-banner-maker/</loc>
-    <lastmod>2026-12-30</lastmod>
+    <lastmod>2027-01-02</lastmod>
     <image:image>
       <image:loc>https://anasjdev.github.io/TEXTBI/assets/examples/textbi-banner-north-star.jpg</image:loc>
       <image:title>TextBI YouTube banner example with the words NORTH STAR over a mountain landscape</image:title>
@@ -31,7 +31,7 @@
   </url>
   <url>
     <loc>https://anasjdev.github.io/TEXTBI/logo-maker/</loc>
-    <lastmod>2026-12-30</lastmod>
+    <lastmod>2027-01-02</lastmod>
     <image:image>
       <image:loc>https://anasjdev.github.io/TEXTBI/assets/examples/textbi-logo-nova.png</image:loc>
       <image:title>NOVA gradient wordmark on a transparent background</image:title>
@@ -39,7 +39,7 @@
   </url>
   <url>
     <loc>https://anasjdev.github.io/TEXTBI/text-behind-image/</loc>
-    <lastmod>2026-12-30</lastmod>
+    <lastmod>2027-01-02</lastmod>
     <image:image>
       <image:loc>https://anasjdev.github.io/TEXTBI/assets/examples/textbi-banner-north-star.jpg</image:loc>
       <image:title>TextBI text-and-photo example with the words NORTH STAR layered over a mountain photo</image:title>
@@ -79,7 +79,7 @@
   </url>
   <url>
     <loc>https://anasjdev.github.io/TEXTBI/showcase/</loc>
-    <lastmod>2026-12-30</lastmod>
+    <lastmod>2027-01-02</lastmod>
     <image:image>
       <image:loc>https://anasjdev.github.io/TEXTBI/assets/showcase/sample-001.jpg</image:loc>
       <image:title>TextBI starter wallpaper with bold split-color lettering</image:title>
@@ -94,15 +94,19 @@
     </image:image>
   </url>
   <url>
-    <loc>https://anasjdev.github.io/TEXTBI/llms.txt</loc>
-    <lastmod>2026-12-31</lastmod>
-  </url>
-  <url>
     <loc>https://anasjdev.github.io/TEXTBI/gaming-youtube-banner-maker/</loc>
-    <lastmod>2026-12-31</lastmod>
+    <lastmod>2027-01-02</lastmod>
   </url>
   <url>
     <loc>https://anasjdev.github.io/TEXTBI/iphone-wallpaper-maker/</loc>
-    <lastmod>2026-12-31</lastmod>
+    <lastmod>2027-01-02</lastmod>
+  </url>
+  <url>
+    <loc>https://anasjdev.github.io/TEXTBI/transparent-png-text-maker/</loc>
+    <lastmod>2027-01-02</lastmod>
+    <image:image>
+      <image:loc>https://anasjdev.github.io/TEXTBI/assets/examples/textbi-logo-nova.png</image:loc>
+      <image:title>Transparent NOVA text logo example created with TextBI</image:title>
+    </image:image>
   </url>
 </urlset>

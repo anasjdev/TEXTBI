@@ -5,8 +5,11 @@ This is a set of candidate queries, not a report of measured search volume or cu
 | Landing page | Candidate search queries |
 | --- | --- |
 | [YouTube banner maker](youtube-banner-maker/index.html) | free YouTube banner maker; YouTube banner maker online; YouTube channel art maker; YouTube channel banner creator; create YouTube banner online; make YouTube banner online free; custom YouTube banner maker; YouTube banner design tool; YouTube banner 2560 × 1440 maker; YouTube safe-area preview; YouTube channel art creator online; free YouTube channel art maker; YouTube banner PNG maker; custom YouTube banner with text |
+| [Gaming YouTube banner maker](gaming-youtube-banner-maker/index.html) | gaming YouTube banner maker; gaming channel banner maker; gaming YouTube channel art; custom gamer banner; gaming banner 2560 × 1440; YouTube banner safe area for gaming |
 | [Logo maker](logo-maker/index.html) | free logo maker online; logo maker online free no sign-up; text logo maker online; wordmark logo maker; custom text logo creator; create logo online free; simple logo design tool; logo creator with transparent background; transparent logo maker online; logo PNG maker; make text logo PNG; square logo design maker; logo maker with no software; create a logo with a custom font |
+| [Transparent PNG text maker](transparent-png-text-maker/index.html) | transparent text maker; transparent PNG text logo; text PNG with transparent background; transparent wordmark maker; text logo PNG 1024 × 1024; make lettering with transparent background |
 | [Text-behind-image editor](text-behind-image/index.html) | text behind image effect; text behind photo maker; text behind image editor online; text behind picture effect online; text overlay image editor; online text on image maker; text and photo design tool; blend text into image effect; photo text effect generator; text-behind-image design tool; image with custom text effect; two-color text image maker |
+| [iPhone wallpaper maker](iphone-wallpaper-maker/index.html) | iPhone wallpaper maker with text; custom iPhone wallpaper creator; make iPhone wallpaper with a photo; phone wallpaper text editor; iPhone wallpaper design online; custom phone wallpaper dimensions |
 | [Wallpaper guide](guides/wallpaper-with-text/index.html) | free wallpaper maker online; device wallpaper maker; custom wallpaper creator; make a wallpaper for my screen; screen resolution wallpaper maker; wallpaper with text; custom phone wallpaper maker; custom desktop wallpaper maker |
 | [Image-filled text guide](guides/image-filled-text/index.html) | image filled text generator; put image inside text; photo inside letters; image text effect; photo text effect generator; text mask image |
 | [Design showcase](showcase/index.html) | TextBI design examples; wallpaper design samples; text logo examples; YouTube banner examples; image-filled text examples; typography effects examples |
@@ -17,8 +20,11 @@ This is a set of candidate queries, not a report of measured search volume or cu
 ## Page intent and feature boundaries
 
 - The banner page serves people creating channel art. TextBI exports a 2560 × 1440 PNG or JPEG and includes a central safe-area preview; the finished upload should still be checked in YouTube's current device previews.
+- The gaming banner page targets channel-art customization for gaming creators and links to the full banner editor; it does not generate game art or a custom gaming logo.
 - The logo page serves people making a custom text/wordmark design. It exports a 1024 × 1024 PNG or JPEG and supports a transparent PNG canvas; it does not generate vector SVG files or promise trademark availability.
+- The transparent PNG text page focuses on alpha-transparent text exports, a specific option within the broader logo maker.
 - The text-behind-image page explains the editor's layered text and image blend effect. This is not automatic subject detection or background removal.
+- The iPhone wallpaper page explains phone-size selection, text styling, and export previews; it does not claim that device mockups reproduce the exact operating-system layout.
 - The wallpaper guide describes the detected device-sized export and the editor's 8192 px longest-edge cap; it is not a custom-dimension selector.
 - The image-filled text guide covers the wallpaper image-mask control, not automatic subject masking or background removal.
 - The home/editor page describes the browser-based tool and its real export formats and dimensions.
