@@ -525,13 +525,22 @@ test('YouTube safe-area checkbox hides, restores, and persists the guide', async
 test('wallpaper destination persists, loads old projects safely, and labels exports', async ({ page }) => {
     await page.goto('/?mode=wallpaper');
     const initialDimensions = await page.locator('#canvasDimensions').textContent();
+    await expect(page.locator('#wallpaperUse')).toBeHidden();
+    await page.locator('#downloadBtn').click();
+    await expect(page.locator('#wallpaperUse')).toBeVisible();
+    await page.locator('#wallpaperPreviewFrame').selectOption('phone');
     await page.locator('#wallpaperUse').selectOption('lock-screen');
     await expect(page.locator('#canvasDimensions')).toHaveText(initialDimensions);
+    await expect(page.locator('#wallpaperLockPreview')).toBeVisible();
+    await expect(page.locator('#wallpaperHomePreview')).toBeHidden();
+    await page.locator('#cancelExportBtn').click();
     await expect(page.locator('#undoBtn')).toBeEnabled();
     await page.locator('#undoBtn').click();
     await expect(page.locator('#wallpaperUse')).toHaveValue('home-screen');
 
+    await page.locator('#downloadBtn').click();
     await page.locator('#wallpaperUse').selectOption('lock-screen');
+    await page.locator('#cancelExportBtn').click();
     const [projectDownload] = await Promise.all([
         page.waitForEvent('download'),
         page.getByRole('button', { name: 'Save project as JSON' }).click()
@@ -551,12 +560,16 @@ test('wallpaper destination persists, loads old projects safely, and labels expo
     });
     await expect(page.locator('#wallpaperUse')).toHaveValue('home-screen');
 
+    await page.locator('#downloadBtn').click();
     await page.locator('#wallpaperUse').selectOption('lock-screen');
+    await page.locator('#cancelExportBtn').click();
     await page.waitForTimeout(1100);
     await page.reload();
     await expect(page.locator('#wallpaperUse')).toHaveValue('lock-screen');
     await page.locator('#downloadBtn').click();
     await expect(page.locator('#finalDownloadBtn')).toBeEnabled();
+    await page.locator('#wallpaperPreviewFrame').selectOption('phone');
+    await expect(page.locator('#wallpaperLockPreview')).toBeVisible();
     const [imageDownload] = await Promise.all([
         page.waitForEvent('download'),
         page.locator('#finalDownloadBtn').click()
@@ -618,19 +631,34 @@ test('wallpaper device and custom sizes export exact pixels and show preview-onl
     await expect(page.locator('#wallpaperDevicePreview')).toHaveAttribute('data-orientation', 'portrait');
     const portraitDeviceBounds = await page.locator('#wallpaperDevicePreview').boundingBox();
     expect(portraitDeviceBounds.height).toBeGreaterThan(portraitDeviceBounds.width);
+    const phoneDockSpacing = await page.evaluate(() => {
+        const search = document.querySelector('.wallpaper-home-search').getBoundingClientRect();
+        const dock = document.querySelector('.wallpaper-home-dock').getBoundingClientRect();
+        return dock.top - search.bottom;
+    });
+    expect(phoneDockSpacing).toBeGreaterThan(0);
+    expect(await page.locator('.wallpaper-home-dock').evaluate((dock) =>
+        getComputedStyle(dock).backdropFilter
+    )).toBe('blur(24px)');
+    expect(await page.locator('.wallpaper-home-dock').evaluate((dock) =>
+        getComputedStyle(dock).borderRadius
+    )).toBe('24px');
     expect(await imagePixelDigest('#wallpaperMockupImage')).toEqual(imageBeforeDeviceRotation);
     await page.getByRole('button', { name: 'Rotate device preview to landscape' }).click();
     const landscapeDeviceBounds = await page.locator('#wallpaperDevicePreview').boundingBox();
     expect(landscapeDeviceBounds.width).toBeGreaterThan(landscapeDeviceBounds.height);
     await expect(page.locator('#wallpaperHomePreview')).toBeVisible();
+    await expect(page.locator('.wallpaper-home-search')).toBeHidden();
+    await expect(page.locator('#wallpaperPhoneHomeUi .wallpaper-ios-photos')).toBeVisible();
+    await expect(page.locator('#wallpaperCalendarDay')).toHaveText(String(new Date().getDate()));
     const landscapeHomeLayout = await page.evaluate(() => {
         const screen = document.querySelector('.wallpaper-device-screen').getBoundingClientRect();
         const dock = document.querySelector('.wallpaper-home-dock').getBoundingClientRect();
-        const gridApps = Array.from(document.querySelectorAll('.wallpaper-home-grid .wallpaper-home-app'));
+        const gridApps = Array.from(document.querySelectorAll('#wallpaperPhoneHomeUi .wallpaper-home-grid .wallpaper-home-app'));
         const lastGridAppBottom = Math.max(...gridApps.map((app) => app.getBoundingClientRect().bottom));
-        const appNames = Array.from(document.querySelectorAll('.wallpaper-home-app'))
+        const appNames = Array.from(document.querySelectorAll('#wallpaperPhoneHomeUi .wallpaper-home-app'))
             .map((app) => app.dataset.app);
-        const dockIconWidths = Array.from(document.querySelectorAll('.wallpaper-home-dock .wallpaper-home-app-icon'))
+        const dockIconWidths = Array.from(document.querySelectorAll('#wallpaperPhoneHomeUi .wallpaper-home-dock .wallpaper-home-app-icon'))
             .map((icon) => icon.getBoundingClientRect().width);
         return {
             appDockGap: dock.top - lastGridAppBottom,
@@ -642,31 +670,126 @@ test('wallpaper device and custom sizes export exact pixels and show preview-onl
     expect(landscapeHomeLayout.appDockGap).toBeGreaterThanOrEqual(0);
     expect(landscapeHomeLayout.dockWidthRatio).toBeLessThan(0.75);
     expect(new Set(landscapeHomeLayout.appNames).size).toBe(landscapeHomeLayout.appNames.length);
-    expect(Math.max(...landscapeHomeLayout.dockIconWidths)).toBeLessThanOrEqual(17);
+    expect(Math.max(...landscapeHomeLayout.dockIconWidths)).toBeLessThanOrEqual(28);
     const wallpaperPreviewTime = await page.evaluate(() =>
         new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' }).format(new Date())
     );
     await expect(page.locator('#wallpaperHomeStatusTime')).toHaveText(wallpaperPreviewTime);
-    await expect(page.locator('.wallpaper-home-app')).toHaveCount(12);
-    await expect(page.locator('#exportPreviewNote')).toContainText('not included in the download');
+    await expect(page.locator('#wallpaperPhoneHomeUi .wallpaper-home-app')).toHaveCount(12);
+    await expect(page.locator('#exportPreviewNote')).toContainText('preview-only');
     await page.locator('#wallpaperPreviewFrame').selectOption('tablet');
     await expect(page.locator('#wallpaperDevicePreview')).toHaveAttribute('data-frame', 'tablet');
     await expect(page.locator('#rotateDevicePreviewBtn')).toBeVisible();
+    await expect(page.locator('#wallpaperHomePreview > .wallpaper-preview-dynamic-island')).toBeHidden();
+    await expect(page.locator('#wallpaperHomePhoneStatus')).toBeHidden();
+    await expect(page.locator('#wallpaperHomeTabletStatus')).toBeVisible();
+    await expect(page.locator('#wallpaperTabletStatusTime')).toHaveText(wallpaperPreviewTime);
+    await expect(page.locator('#wallpaperTabletHomeUi')).toBeVisible();
+    await expect(page.locator('#wallpaperPhoneHomeUi')).toBeHidden();
+    await expect(page.locator('.wallpaper-ipad-app-row .wallpaper-home-app')).toHaveCount(5);
+    await expect(page.locator('.wallpaper-ipad-dock .wallpaper-home-app')).toHaveCount(8);
+    await expect(page.locator('.wallpaper-ipad-page-indicators')).toBeVisible();
+    const tabletStatusDate = await page.evaluate(() => {
+        const parts = new Intl.DateTimeFormat('en-US', {
+            weekday: 'short',
+            month: 'short',
+            day: 'numeric'
+        }).formatToParts(new Date()).reduce((result, part) => {
+            result[part.type] = part.value;
+            return result;
+        }, {});
+        return `${parts.weekday} ${parts.month} ${parts.day}`;
+    });
+    await expect(page.locator('#wallpaperTabletStatusDate')).toHaveText(tabletStatusDate);
+    await expect(page.locator('#wallpaperMockupImage')).toHaveAttribute('src', await page.locator('#exportPreview').getAttribute('src'));
+    const tabletIconWidth = await page.locator('.wallpaper-ipad-app-row .wallpaper-home-app-icon')
+        .first().evaluate((icon) => icon.getBoundingClientRect().width);
+    expect(tabletIconWidth).toBeGreaterThanOrEqual(30);
     await page.getByRole('button', { name: 'Rotate device preview to portrait' }).click();
     const portraitTabletBounds = await page.locator('#wallpaperDevicePreview').boundingBox();
     expect(portraitTabletBounds.height).toBeGreaterThan(portraitTabletBounds.width);
+    const tabletDockSpacing = await page.evaluate(() => {
+        const indicators = document.querySelector('.wallpaper-ipad-page-indicators').getBoundingClientRect();
+        const dock = document.querySelector('.wallpaper-ipad-dock').getBoundingClientRect();
+        return dock.top - indicators.bottom;
+    });
+    expect(tabletDockSpacing).toBeGreaterThan(0);
     await page.getByRole('button', { name: 'Rotate device preview to landscape' }).click();
     await page.locator('#wallpaperPreviewFrame').selectOption('desktop');
     await expect(page.locator('#wallpaperDesktopPreview')).toBeVisible();
     await expect(page.locator('#rotateDevicePreviewBtn')).toBeHidden();
-    const desktopPreviewTime = await page.evaluate(() =>
-        new Intl.DateTimeFormat(undefined, { weekday: 'short', hour: 'numeric', minute: '2-digit' }).format(new Date())
-    );
+    const desktopPreviewTime = await page.evaluate(() => {
+        const parts = new Intl.DateTimeFormat('en-US', {
+            weekday: 'short',
+            month: 'short',
+            day: 'numeric',
+            hour: 'numeric',
+            minute: '2-digit'
+        }).formatToParts(new Date()).reduce((result, part) => {
+            result[part.type] = part.value;
+            return result;
+        }, {});
+        return `${parts.weekday} ${parts.month} ${parts.day}  ${parts.hour}:${parts.minute} ${parts.dayPeriod}`;
+    });
     await expect(page.locator('#wallpaperDesktopClock')).toHaveText(desktopPreviewTime);
     await expect(page.locator('#wallpaperHomePreview')).toBeHidden();
     await expect(page.locator('.wallpaper-desktop-icon')).toHaveCount(3);
-    await expect(page.locator('.wallpaper-desktop-app')).toHaveCount(6);
+    await expect(page.locator('.wallpaper-desktop-icon')).toContainText(['Macintosh HD', 'Projects', 'Wallpaper.png']);
+    await expect(page.locator('.wallpaper-desktop-app')).toHaveCount(7);
+    expect(await page.locator('.wallpaper-desktop-app').evaluateAll((apps) =>
+        apps.map((app) => app.dataset.app)
+    )).toEqual(['finder', 'safari', 'messages', 'mail', 'photos', 'music', 'settings']);
     await expect(page.locator('.wallpaper-desktop-dock')).toBeVisible();
+    await expect(page.locator('.wallpaper-desktop-menubar-left .fa-apple')).toBeVisible();
+    await expect(page.locator('.wallpaper-desktop-menubar-status > i')).toHaveCount(4);
+    await expect(page.locator('.wallpaper-desktop-dock-separator')).toBeVisible();
+    await expect(page.locator('.wallpaper-desktop-trash')).toBeVisible();
+    await expect(page.locator('#wallpaperMockupImage')).toHaveAttribute('src', await page.locator('#exportPreview').getAttribute('src'));
+    await expect(page.locator('#wallpaperDesktopFileThumbnail')).toHaveAttribute('src', await page.locator('#exportPreview').getAttribute('src'));
+    expect(await page.locator('.wallpaper-desktop-menubar').evaluate((node) =>
+        getComputedStyle(node).backdropFilter
+    )).toBe('blur(20px)');
+    expect((await page.locator('.wallpaper-desktop-menubar').boundingBox()).height).toBe(22);
+    const desktopLayout = await page.evaluate(() => {
+        const screen = document.querySelector('.wallpaper-device-screen').getBoundingClientRect();
+        const icons = document.querySelector('.wallpaper-desktop-icons').getBoundingClientRect();
+        const dock = document.querySelector('.wallpaper-desktop-dock').getBoundingClientRect();
+        const bezel = document.querySelector('#wallpaperDevicePreview');
+        return {
+            iconsOnRight: icons.left > screen.left + screen.width / 2,
+            dockCentered: Math.abs(dock.left + dock.width / 2 - (screen.left + screen.width / 2)) < 2,
+            bezelRadius: getComputedStyle(bezel).borderRadius,
+            wallpaperFit: getComputedStyle(document.querySelector('#wallpaperMockupImage')).objectFit,
+            dockIconWidth: document.querySelector('.wallpaper-desktop-app-icon').getBoundingClientRect().width
+        };
+    });
+    expect(desktopLayout).toMatchObject({
+        iconsOnRight: true,
+        dockCentered: true,
+        bezelRadius: '20px',
+        wallpaperFit: 'cover'
+    });
+    expect(desktopLayout.dockIconWidth).toBeGreaterThanOrEqual(26);
+    expect(desktopLayout.dockIconWidth).toBeLessThanOrEqual(30);
+    expect(await page.locator('.wallpaper-desktop-dock').evaluate((dock) =>
+        getComputedStyle(dock).borderRadius
+    )).toBe('14px');
+    const desktopWallpaperImage = await imagePixelDigest('#wallpaperMockupImage');
+    await page.locator('#wallpaperUse').selectOption('lock-screen');
+    await expect(page.locator('#wallpaperDesktopPreview')).toBeHidden();
+    await expect(page.locator('#wallpaperDesktopLockPreview')).toBeVisible();
+    await expect(page.locator('#wallpaperDesktopLockClock')).toBeVisible();
+    await expect(page.locator('.wallpaper-desktop-user-name')).toBeVisible();
+    expect(await imagePixelDigest('#wallpaperMockupImage')).toEqual(desktopWallpaperImage);
+    await expect(page.locator('#exportPreviewNote')).toContainText('Illustrative macOS login screen');
+    const macLockClock = await page.evaluate(() => ({
+        date: new Intl.DateTimeFormat(undefined, { weekday: 'long', month: 'long', day: 'numeric' }).format(new Date()),
+        time: new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' }).format(new Date())
+    }));
+    await expect(page.locator('#wallpaperDesktopLockDate')).toHaveText(macLockClock.date);
+    await expect(page.locator('#wallpaperDesktopLockClock')).toHaveText(macLockClock.time);
+    await page.locator('#wallpaperUse').selectOption('home-screen');
+    await expect(page.locator('#wallpaperDesktopPreview')).toBeVisible();
     await page.locator('#wallpaperPreviewFrame').selectOption('image');
     await expect(page.locator('#rotateDevicePreviewBtn')).toBeHidden();
     await expect(page.locator('#wallpaperDesktopPreview')).toBeHidden();
@@ -675,11 +798,9 @@ test('wallpaper device and custom sizes export exact pixels and show preview-onl
     const deviceExport = await imagePixelDigest('#exportPreview');
     expect(deviceExport).toMatchObject({ width: 2622, height: 1206 });
 
-    await page.locator('#cancelExportBtn').click();
-    await page.locator('#wallpaperUse').selectOption('lock-screen');
-    await page.locator('#downloadBtn').click();
-    await expect(page.locator('#exportOverlay')).toHaveClass(/active/);
     await page.locator('#wallpaperPreviewFrame').selectOption('auto');
+    await page.locator('#wallpaperUse').selectOption('lock-screen');
+    await expect(page.locator('#exportOverlay')).toHaveClass(/active/);
     await expect(page.locator('#wallpaperLockPreview')).toBeVisible();
     await expect(page.locator('#wallpaperHomePreview')).toBeHidden();
     const lockPreview = await page.evaluate(() => ({
@@ -932,7 +1053,7 @@ test('phone and tablet export sharing and rotation controls remain usable withou
         const landscapeHomeLayout = await page.evaluate(() => {
             const screen = document.querySelector('.wallpaper-device-screen').getBoundingClientRect();
             const dock = document.querySelector('.wallpaper-home-dock').getBoundingClientRect();
-            const gridApps = Array.from(document.querySelectorAll('.wallpaper-home-grid .wallpaper-home-app'));
+            const gridApps = Array.from(document.querySelectorAll('#wallpaperPhoneHomeUi .wallpaper-home-grid .wallpaper-home-app'));
             const lastGridAppBottom = Math.max(...gridApps.map((app) => app.getBoundingClientRect().bottom));
             return { appDockGap: dock.top - lastGridAppBottom, dockWidthRatio: dock.width / screen.width };
         });
