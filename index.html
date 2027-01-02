@@ -313,6 +313,7 @@
         .canvas-stage .image-container {
             flex: 0 0 auto;
             max-width: none;
+            margin-inline: auto;
         }
 
         .canvas-stage[data-zoomed="true"] .image-container {
@@ -489,7 +490,7 @@
             background-color: #0d1525;
             isolation: isolate;
         }
-        
+
         .uploaded-image {
             width: 104%;
             height: 104%;
@@ -974,7 +975,8 @@
 
         .field-select,
         .field-color,
-        .field-text {
+        .field-text,
+        .field-input {
             width: 100%;
             min-height: 44px;
             padding: 10px 12px;
@@ -983,6 +985,12 @@
             background: #151f34;
             color: #fff;
             font-size: 1rem;
+        }
+
+        .custom-dimensions {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
         }
 
         .field-color {
@@ -1828,7 +1836,7 @@
             color: #b8c2d6;
             font-size: 0.82rem;
         }
-        
+
         /* Export overlay */
         .export-overlay {
             position: fixed;
@@ -1845,36 +1853,36 @@
             visibility: hidden;
             transition: all 0.3s ease;
         }
-        
+
         .export-overlay.active {
             opacity: 1;
             visibility: visible;
         }
-        
+
         .export-popup {
             background-color: #1a1a2e;
             border-radius: 20px;
             padding: 30px;
             width: 90%;
-            max-width: 680px;
+            max-width: 960px;
             max-height: 90vh;
             overflow-y: auto;
             text-align: center;
             border: 1px solid rgba(255, 255, 255, 0.1);
             box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
         }
-        
+
         .export-popup h3 {
             font-size: 1.5rem;
             margin-bottom: 15px;
             color: #FFD700;
         }
-        
+
         .export-popup p {
             margin-bottom: 25px;
             color: #aaa;
         }
-        
+
         .export-preview {
             display: block;
             width: auto;
@@ -1885,10 +1893,867 @@
             border-radius: 10px;
             border: 2px solid rgba(255, 255, 255, 0.2);
         }
-        
+
+        .export-preview[hidden],
+        .export-preview-controls[hidden],
+        .export-preview-panel[hidden] {
+            display: none !important;
+        }
+
+        .export-preview-controls {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            max-width: 420px;
+            margin: 0 auto 14px;
+            text-align: left;
+        }
+
+        .export-preview-controls .field-label {
+            flex: 0 0 auto;
+            margin: 0;
+        }
+
+        .export-preview-controls .field-select {
+            flex: 1 1 220px;
+            margin: 0;
+        }
+
+        @media (max-width: 560px) {
+            #wallpaperExportControls {
+                display: grid;
+                grid-template-columns: minmax(0, 1fr) 44px;
+                gap: 8px;
+                max-width: none;
+            }
+
+            #wallpaperExportControls .field-label {
+                grid-column: 1 / -1;
+            }
+
+            #wallpaperExportControls .field-select {
+                min-width: 0;
+            }
+        }
+
+        .export-preview-stage {
+            display: grid;
+            place-items: center;
+            min-height: 250px;
+            margin: 12px 0 18px;
+            padding: 18px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            background: #0e1420;
+        }
+
+        .wallpaper-device-preview {
+            position: relative;
+            width: min(240px, 68vw);
+            aspect-ratio: 9 / 19.5;
+            padding: 8px;
+            border: 2px solid #596174;
+            border-radius: 34px;
+            background: #05070b;
+            box-shadow: 0 16px 36px rgba(0, 0, 0, 0.45);
+        }
+
+        .wallpaper-device-preview[data-frame="tablet"] {
+            width: min(380px, 76vw);
+            aspect-ratio: 0.69;
+            padding: 10px;
+            border-radius: 28px;
+        }
+
+        .wallpaper-device-preview[data-frame="phone"][data-orientation="landscape"] {
+            width: min(420px, 78vw);
+            aspect-ratio: 19.5 / 9;
+            border-radius: 28px;
+        }
+
+        .wallpaper-device-preview[data-frame="tablet"][data-orientation="landscape"] {
+            width: min(620px, 74vw);
+            aspect-ratio: 1.45 / 1;
+        }
+
+        .rotate-device-preview[hidden] {
+            display: none !important;
+        }
+
+        .wallpaper-device-preview[data-frame="desktop"] {
+            width: min(600px, 78vw);
+            aspect-ratio: 16 / 10;
+            padding: 10px;
+            border-radius: 16px;
+        }
+
+        .rotate-device-preview {
+            display: grid;
+            place-items: center;
+            flex: 0 0 44px;
+            width: 44px;
+            height: 44px;
+            padding: 0;
+            border: 1px solid #48536a;
+            border-radius: 9px;
+            background: #101725;
+            color: #e5edf8;
+            font-size: 1.1rem;
+            cursor: pointer;
+        }
+
+        .rotate-device-preview:hover,
+        .rotate-device-preview:focus-visible {
+            border-color: #00bfff;
+            background: #162638;
+        }
+
+        .wallpaper-device-preview[data-orientation="landscape"] .wallpaper-preview-clock {
+            top: 22%;
+            font-size: clamp(1.35rem, 3.5vw, 2rem);
+        }
+
+        .wallpaper-device-preview[data-orientation="landscape"] .wallpaper-preview-date {
+            top: calc(22% + 2rem);
+        }
+
+        .wallpaper-device-preview[data-orientation="landscape"] .wallpaper-lock-controls span {
+            width: 20px;
+            height: 20px;
+        }
+
+        .wallpaper-device-screen {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            border-radius: inherit;
+            background: #111827;
+        }
+
+        .wallpaper-device-screen > img {
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .wallpaper-lock-preview,
+        .wallpaper-home-preview {
+            position: absolute;
+            inset: 0;
+            z-index: 2;
+            color: #fff;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.75);
+            pointer-events: none;
+        }
+
+        .wallpaper-preview-status {
+            position: absolute;
+            top: 8px;
+            right: 10px;
+            left: 10px;
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.42rem;
+            font-weight: 700;
+        }
+
+        .wallpaper-preview-status-icons {
+            display: flex;
+            align-items: center;
+            gap: 3px;
+        }
+
+        .wallpaper-preview-dynamic-island {
+            position: absolute;
+            top: 6px;
+            left: 50%;
+            width: 34px;
+            height: 8px;
+            transform: translateX(-50%);
+            border-radius: 8px;
+            background: #050505;
+        }
+
+        .wallpaper-preview-clock {
+            position: absolute;
+            top: 21%;
+            left: 0;
+            width: 100%;
+            font-size: clamp(1.7rem, 4.6vw, 3rem);
+            font-weight: 300;
+            line-height: 1;
+            text-align: center;
+        }
+
+        .wallpaper-preview-date {
+            position: absolute;
+            top: calc(21% + 3rem);
+            left: 0;
+            width: 100%;
+            font-size: clamp(0.45rem, 0.8vw, 0.7rem);
+            text-align: center;
+        }
+
+        .wallpaper-lock-controls {
+            position: absolute;
+            right: 12%;
+            bottom: 9%;
+            left: 12%;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .wallpaper-lock-controls span {
+            display: grid;
+            place-items: center;
+            width: 24px;
+            height: 24px;
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            border-radius: 50%;
+            background: rgba(20, 20, 24, 0.36);
+            font-size: 0.55rem;
+        }
+
+        .wallpaper-home-grid {
+            position: absolute;
+            top: 19%;
+            right: 7%;
+            bottom: 19%;
+            left: 7%;
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            align-content: end;
+            gap: 9px 4px;
+        }
+
+        .wallpaper-home-app {
+            display: grid;
+            justify-items: center;
+            gap: 2px;
+            min-width: 0;
+            color: #fff;
+            font-size: clamp(4px, 0.52vw, 6px);
+            line-height: 1;
+            text-align: center;
+        }
+
+        .wallpaper-home-app-icon {
+            display: grid;
+            place-items: center;
+            width: clamp(19px, 2.5vw, 26px);
+            aspect-ratio: 1;
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            border-radius: 25%;
+            color: #fff;
+            font-size: clamp(8px, 1.1vw, 12px);
+            text-shadow: none;
+        }
+
+        .wallpaper-home-app[data-app="phone"] .wallpaper-home-app-icon { background: linear-gradient(145deg, #66df86, #129d56); }
+        .wallpaper-home-app[data-app="browser"] .wallpaper-home-app-icon { background: linear-gradient(145deg, #56dbf3, #2864d8); }
+        .wallpaper-home-app[data-app="mail"] .wallpaper-home-app-icon { background: linear-gradient(145deg, #64c5ff, #2576d5); }
+        .wallpaper-home-app[data-app="photos"] .wallpaper-home-app-icon { background: conic-gradient(#f55e79, #ffc14f, #63d87e, #48b9f4, #ac70ec, #f55e79); }
+        .wallpaper-home-app[data-app="calendar"] .wallpaper-home-app-icon { background: linear-gradient(145deg, #fff, #e5e9f0); color: #d33; }
+        .wallpaper-home-app[data-app="maps"] .wallpaper-home-app-icon { background: linear-gradient(145deg, #f9df74, #56be82); color: #334155; }
+        .wallpaper-home-app[data-app="messages"] .wallpaper-home-app-icon { background: linear-gradient(145deg, #72e65f, #16983b); }
+        .wallpaper-home-app[data-app="music"] .wallpaper-home-app-icon { background: linear-gradient(145deg, #fd7cad, #d52a72); }
+
+        .wallpaper-home-dock {
+            position: absolute;
+            right: 5%;
+            bottom: 4%;
+            left: 5%;
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            justify-items: center;
+            gap: 4px;
+            padding: 5px 3px;
+            border: 1px solid rgba(255, 255, 255, 0.24);
+            border-radius: 12px;
+            background: rgba(236, 241, 248, 0.3);
+            backdrop-filter: blur(10px);
+        }
+
+        .wallpaper-home-indicator {
+            position: absolute;
+            bottom: 4px;
+            left: 50%;
+            width: 32px;
+            height: 3px;
+            transform: translateX(-50%);
+            border-radius: 3px;
+            background: rgba(255, 255, 255, 0.92);
+        }
+
+        .wallpaper-desktop-preview {
+            position: absolute;
+            inset: 0;
+            z-index: 2;
+            overflow: hidden;
+            color: #fff;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            text-shadow: 0 1px 4px rgba(0, 0, 0, 0.7);
+            pointer-events: none;
+        }
+
+        .wallpaper-desktop-menubar {
+            position: absolute;
+            top: 0;
+            right: 0;
+            left: 0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            height: 7%;
+            min-height: 14px;
+            padding: 0 8px;
+            overflow: hidden;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.18);
+            background: rgba(22, 25, 32, 0.42);
+            backdrop-filter: blur(14px);
+            font-size: clamp(5px, 0.75vw, 8px);
+            white-space: nowrap;
+        }
+
+        .wallpaper-desktop-menubar strong {
+            font-weight: 700;
+        }
+
+        .wallpaper-desktop-menubar-status {
+            margin-left: auto;
+        }
+
+        .wallpaper-desktop-icons {
+            position: absolute;
+            top: 13%;
+            left: 3%;
+            display: grid;
+            gap: 10px;
+        }
+
+        .wallpaper-desktop-icon {
+            display: grid;
+            justify-items: center;
+            gap: 2px;
+            width: 42px;
+            color: #fff;
+            font-size: clamp(5px, 0.65vw, 7px);
+            line-height: 1.1;
+            text-align: center;
+        }
+
+        .wallpaper-desktop-icon-glyph {
+            display: grid;
+            place-items: center;
+            width: 19px;
+            height: 17px;
+            border: 1px solid rgba(255, 255, 255, 0.45);
+            border-radius: 4px;
+            background: linear-gradient(145deg, rgba(255, 255, 255, 0.55), rgba(65, 105, 160, 0.85));
+            font-size: 9px;
+            font-weight: 700;
+        }
+
+        .wallpaper-desktop-dock {
+            position: absolute;
+            left: 50%;
+            bottom: 3%;
+            display: flex;
+            align-items: end;
+            gap: 4px;
+            max-width: 94%;
+            padding: 5px 7px;
+            transform: translateX(-50%);
+            border: 1px solid rgba(255, 255, 255, 0.48);
+            border-radius: 10px;
+            background: rgba(245, 247, 252, 0.35);
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+            backdrop-filter: blur(18px);
+        }
+
+        .wallpaper-desktop-app,
+        .wallpaper-desktop-trash {
+            position: relative;
+            display: grid;
+            place-items: center;
+            flex: 0 0 auto;
+            width: clamp(19px, 3.5vw, 29px);
+            aspect-ratio: 1;
+            border: 1px solid rgba(255, 255, 255, 0.55);
+            border-radius: 7px;
+            color: #fff;
+            font-size: clamp(9px, 1.5vw, 14px);
+            font-weight: 700;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+            box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.45), 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .wallpaper-desktop-app::after {
+            position: absolute;
+            bottom: -4px;
+            left: 50%;
+            width: 3px;
+            height: 3px;
+            transform: translateX(-50%);
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.9);
+            content: "";
+        }
+
+        .wallpaper-desktop-app[data-app="finder"] { background: linear-gradient(90deg, #66c4f4 50%, #1686e8 50%); }
+        .wallpaper-desktop-app[data-app="browser"] { background: linear-gradient(145deg, #43d5bd, #3658dd 60%, #f5cb44); }
+        .wallpaper-desktop-app[data-app="messages"] { background: linear-gradient(145deg, #73e85a, #16a33a); }
+        .wallpaper-desktop-app[data-app="mail"] { background: linear-gradient(145deg, #6ccaff, #1676db); }
+        .wallpaper-desktop-app[data-app="photos"] { background: conic-gradient(#f55e79, #ffc14f, #63d87e, #48b9f4, #ac70ec, #f55e79); }
+        .wallpaper-desktop-app[data-app="music"] { background: linear-gradient(145deg, #fd7cad, #d52a72); }
+
+        .wallpaper-desktop-dock-separator {
+            width: 1px;
+            height: 24px;
+            margin: 0 1px;
+            background: rgba(255, 255, 255, 0.65);
+        }
+
+        .wallpaper-desktop-trash {
+            background: linear-gradient(145deg, #e5f3ff, #8ca8c5);
+            color: #40516a;
+        }
+
+        .logo-preview-frame {
+            position: relative;
+            width: min(300px, 68vw);
+            aspect-ratio: 1;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            border-radius: 10px;
+            background-color: #fff;
+            background-image: conic-gradient(#e8edf4 25%, transparent 0 50%, #e8edf4 0 75%, transparent 0);
+            background-size: 20px 20px;
+            box-shadow: 0 16px 36px rgba(0, 0, 0, 0.4);
+            transition: border-radius 180ms ease;
+        }
+
+        .logo-preview-frame[data-shape="circle"] {
+            border-radius: 50%;
+        }
+
+        .logo-preview-frame > img {
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .logo-preview-outline {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            overflow: visible;
+            pointer-events: none;
+        }
+
+        .logo-preview-outline rect,
+        .logo-preview-outline circle {
+            fill: none;
+            stroke: #ffd700;
+            stroke-width: 1.5;
+            stroke-dasharray: 5 4;
+            animation: logo-preview-march 1.1s linear infinite;
+        }
+
+        @keyframes logo-preview-march {
+            to { stroke-dashoffset: -18; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .logo-preview-outline rect,
+            .logo-preview-outline circle {
+                animation: none;
+            }
+        }
+
+        .youtube-mockup {
+            width: min(100%, 760px);
+            overflow: hidden;
+            border: 1px solid #353a43;
+            border-radius: 14px;
+            background: #111318;
+            color: #f1f1f1;
+            text-align: left;
+        }
+
+        .youtube-mockup[data-surface="tablet"] {
+            width: min(100%, 680px);
+        }
+
+        .youtube-mockup[data-surface="mobile"] {
+            width: min(100%, 430px);
+        }
+
+        .youtube-mockup[data-surface="tv"] {
+            width: min(100%, 820px);
+        }
+
+        .youtube-mockup-bar {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            min-height: 48px;
+            padding: 0 18px;
+            border-bottom: 1px solid #292d34;
+        }
+
+        .youtube-mockup-brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            flex: 0 0 auto;
+            color: #f7f7f7;
+            font-size: 0.95rem;
+            font-weight: 700;
+        }
+
+        .youtube-mockup-play {
+            display: grid;
+            place-items: center;
+            width: 22px;
+            height: 15px;
+            border-radius: 5px;
+            background: #ff0033;
+            color: #fff;
+            font-size: 0.6rem;
+        }
+
+        .youtube-mockup-search {
+            width: min(45%, 260px);
+            height: 26px;
+            margin-left: auto;
+            border: 1px solid #3b4048;
+            border-radius: 20px;
+            background: #0c0d10;
+        }
+
+        .youtube-mockup-menu {
+            color: #d3d7de;
+            font-size: 0.8rem;
+        }
+
+        .youtube-mockup-banner {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 2560 / 422.5;
+            overflow: hidden;
+            background: #27354a;
+        }
+
+        .youtube-mockup[data-surface="tablet"] .youtube-mockup-banner {
+            aspect-ratio: 1855 / 422.5;
+        }
+
+        .youtube-mockup[data-surface="mobile"] .youtube-mockup-banner {
+            aspect-ratio: 1543.75 / 422.5;
+        }
+
+        .youtube-mockup[data-surface="tv"] .youtube-mockup-banner {
+            aspect-ratio: 16 / 9;
+        }
+
+        .youtube-mockup-banner > img {
+            position: absolute;
+            top: 0;
+            left: 0;
+            display: block;
+            max-width: none;
+            object-fit: fill;
+        }
+
+        .youtube-mockup-channel {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 14px 18px 10px;
+        }
+
+        .youtube-mockup-avatar {
+            display: grid;
+            place-items: center;
+            flex: 0 0 auto;
+            width: 54px;
+            aspect-ratio: 1;
+            border: 1px solid #586070;
+            border-radius: 50%;
+            background: #222733;
+            color: #fff;
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .youtube-mockup-channel-name {
+            min-width: 0;
+        }
+
+        .youtube-mockup-channel-name strong {
+            display: block;
+            font-size: 0.95rem;
+        }
+
+        .youtube-mockup-channel-name span,
+        .youtube-mockup-channel-name small {
+            display: block;
+            margin-top: 3px;
+            color: #aeb4bf;
+            font-size: 0.7rem;
+        }
+
+        .youtube-mockup-subscribe {
+            margin-left: auto;
+            padding: 7px 12px;
+            border-radius: 18px;
+            background: #f1f1f1;
+            color: #151515;
+            font-size: 0.68rem;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .youtube-mockup-tabs {
+            display: flex;
+            gap: 18px;
+            padding: 11px 18px;
+            overflow: hidden;
+            border-bottom: 1px solid #292d34;
+            color: #c7cbd3;
+            font-size: 0.68rem;
+            white-space: nowrap;
+        }
+
+        .youtube-mockup-videos {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 10px;
+            padding: 14px 18px 18px;
+        }
+
+        .youtube-mockup-video {
+            aspect-ratio: 16 / 9;
+            border-radius: 8px;
+            background: linear-gradient(135deg, #314763, #192532 60%, #684a45);
+        }
+
+        .youtube-mockup[data-surface="mobile"] .youtube-mockup-videos {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .youtube-mockup[data-surface="tablet"] .youtube-mockup-videos {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+
+        .youtube-mockup[data-surface="tv"] .youtube-mockup-channel {
+            padding: 20px 24px 16px;
+        }
+
+        @media (max-width: 560px) {
+            .export-popup {
+                width: 96%;
+                padding: 18px;
+            }
+
+            .export-preview-stage {
+                min-height: 220px;
+                padding: 10px;
+            }
+
+            .youtube-mockup-bar {
+                gap: 9px;
+                padding: 0 10px;
+            }
+
+            .youtube-mockup-menu {
+                display: none;
+            }
+
+            .youtube-mockup-channel {
+                gap: 9px;
+                padding-right: 10px;
+                padding-left: 10px;
+            }
+
+            .youtube-mockup-avatar {
+                width: 44px;
+            }
+
+            .youtube-mockup-videos {
+                padding-right: 10px;
+                padding-left: 10px;
+            }
+        }
+
         .export-buttons {
             display: flex;
             gap: 15px;
+        }
+
+        #shareLinksPanel[hidden] {
+            display: none !important;
+        }
+
+        #shareImageNativeBtn[hidden] {
+            display: none !important;
+        }
+
+        .share-links-panel {
+            margin: 0 0 16px;
+            padding: 14px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 10px;
+            background: rgba(10, 14, 22, 0.72);
+            text-align: left;
+        }
+
+        .share-links-panel h3 {
+            margin: 0 0 8px;
+            font-size: 0.95rem;
+        }
+
+        .share-links-panel p {
+            margin: 0 0 10px;
+            color: #c7ccd6;
+            font-size: 0.78rem;
+            line-height: 1.5;
+        }
+
+        .share-caption-label {
+            display: block;
+            margin: 4px 0 6px;
+            color: #f4f6fa;
+            font-size: 0.82rem;
+            font-weight: 600;
+        }
+
+        #shareCaptionInput {
+            display: block;
+            width: 100%;
+            min-height: 82px;
+            margin: 0 0 8px;
+            padding: 10px 12px;
+            resize: vertical;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            background: #0b111c;
+            color: #f4f6fa;
+            font: inherit;
+            font-size: 0.9rem;
+            line-height: 1.45;
+        }
+
+        #shareCaptionInput:focus-visible {
+            outline: 2px solid #00bfff;
+            outline-offset: 2px;
+        }
+
+        @media (max-width: 768px) {
+            #shareCaptionInput {
+                font-size: 16px;
+            }
+        }
+
+        .share-platforms {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 9px;
+        }
+
+        .share-platform {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex: 0 0 46px;
+            width: 46px;
+            height: 46px;
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            border-radius: 50%;
+            background: #202938;
+            color: #fff;
+            font-size: 1.15rem;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .share-platform[aria-label="Share on X"] { background: #000; }
+        .share-platform[aria-label="Share on Facebook"] { background: #1877f2; }
+        .share-platform[aria-label="Share on LinkedIn"] { background: #0a66c2; }
+        .share-platform[aria-label="Share on WhatsApp"] { background: #25d366; color: #062b16; }
+        .share-platform[aria-label="Share on Telegram"] { background: #229ed9; }
+        .share-platform[aria-label="Share on Reddit"] { background: #ff4500; }
+
+        .share-platform:hover,
+        .share-platform:focus-visible {
+            outline: 2px solid #fff;
+            outline-offset: 2px;
+            filter: brightness(1.15);
+        }
+
+        .share-platform::after {
+            position: absolute;
+            z-index: 4;
+            bottom: calc(100% + 6px);
+            left: 50%;
+            padding: 4px 7px;
+            transform: translateX(-50%);
+            border-radius: 5px;
+            background: #070b12;
+            color: #fff;
+            content: attr(title);
+            font-size: 0.7rem;
+            opacity: 0;
+            pointer-events: none;
+            white-space: nowrap;
+        }
+
+        .share-platform:hover::after,
+        .share-platform:focus-visible::after {
+            opacity: 1;
+        }
+
+        #copyShareTextBtn,
+        #shareImageNativeBtn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            min-height: 44px;
+            padding: 8px 12px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.07);
+            color: #f4f6fa;
+            font: inherit;
+            font-size: 0.85rem;
+            cursor: pointer;
+        }
+
+        #copyShareTextBtn {
+            width: 100%;
+            margin-top: 8px;
+        }
+
+        #shareImageNativeBtn {
+            width: 100%;
+            margin: 10px 0 0;
+            border-color: rgba(0, 191, 255, 0.5);
+            background: #12324a;
+        }
+
+        #shareImageNativeBtn:hover,
+        #copyShareTextBtn:hover {
+            border-color: #00bfff;
+            background: #1b3f59;
         }
         
         .export-btn {
@@ -1922,6 +2787,17 @@
         
         .export-cancel:hover {
             background-color: rgba(255, 255, 255, 0.2);
+        }
+
+        .export-share {
+            width: 100%;
+            margin-top: 10px;
+            background-color: #244154;
+            color: #fff;
+        }
+
+        .export-share:hover {
+            background-color: #2c5872;
         }
         
         /* Mobile optimizations */
@@ -2335,6 +3211,43 @@
             </div>
 
             <div class="control-group wallpaper-controls">
+                <h2><i class="fas fa-mobile-alt" aria-hidden="true"></i> Wallpaper size</h2>
+                <label class="field-label" for="wallpaperTargetDevice">Export for</label>
+                <select class="field-select" id="wallpaperTargetDevice">
+                    <option value="current">Current device screen</option>
+                    <optgroup label="iPhone">
+                        <option value="iphone-18-pro">iPhone 18 Pro — 1206 × 2622</option>
+                        <option value="iphone-18-pro-max">iPhone 18 Pro Max — 1320 × 2868</option>
+                        <option value="iphone-air">iPhone Air — 1260 × 2736</option>
+                        <option value="iphone-17">iPhone 17 — 1206 × 2622</option>
+                    </optgroup>
+                    <optgroup label="iPad Pro">
+                        <option value="ipad-pro-11">11-inch iPad Pro — 1668 × 2420</option>
+                        <option value="ipad-pro-13">13-inch iPad Pro — 2064 × 2752</option>
+                    </optgroup>
+                    <option value="custom">Custom dimensions</option>
+                </select>
+                <div id="wallpaperOrientationControls" hidden>
+                    <label class="field-label" for="wallpaperOrientation">Device orientation</label>
+                    <select class="field-select" id="wallpaperOrientation">
+                        <option value="portrait">Portrait</option>
+                        <option value="landscape">Landscape</option>
+                    </select>
+                </div>
+                <div id="wallpaperCustomSizeControls" hidden>
+                    <div class="custom-dimensions">
+                        <label class="field-label" for="wallpaperCustomWidth">Width (px)
+                            <input class="field-input" id="wallpaperCustomWidth" type="number" min="1" max="8192" step="1" inputmode="numeric">
+                        </label>
+                        <label class="field-label" for="wallpaperCustomHeight">Height (px)
+                            <input class="field-input" id="wallpaperCustomHeight" type="number" min="1" max="8192" step="1" inputmode="numeric">
+                        </label>
+                    </div>
+                </div>
+                <p class="helper-text">Choose the current screen, a published Apple display size, or custom dimensions for other devices. The preview frame is illustrative; the downloaded image keeps the exact pixel size shown above.</p>
+            </div>
+
+            <div class="control-group wallpaper-controls">
                 <h2><i class="fas fa-mobile-alt" aria-hidden="true"></i> Wallpaper use</h2>
                 <label class="field-label" for="wallpaperUse">Use as</label>
                 <select class="field-select" id="wallpaperUse">
@@ -2719,8 +3632,155 @@
                     <option value="image/jpeg">JPEG — smaller file</option>
                 </select>
                 <p id="exportDescription">Full-size export preview, scaled to fit:</p>
-                <img id="exportPreview" class="export-preview" alt="Preview of the exported design">
-                <p class="helper-text">The download keeps the listed pixel dimensions; this preview is scaled to fit your screen.</p>
+                <div class="export-preview-controls" id="wallpaperExportControls" hidden>
+                    <label class="field-label" for="wallpaperPreviewFrame">Wallpaper preview</label>
+                    <select class="field-select" id="wallpaperPreviewFrame">
+                        <option value="auto">Selected device</option>
+                        <option value="phone">Phone</option>
+                        <option value="tablet">Tablet</option>
+                        <option value="desktop">Mac desktop</option>
+                        <option value="image">Image only</option>
+                    </select>
+                    <button class="rotate-device-preview" id="rotateDevicePreviewBtn" type="button" aria-label="Rotate device preview to landscape" title="Rotate device preview" aria-pressed="false">
+                        <i class="fa-solid fa-rotate" aria-hidden="true"></i>
+                    </button>
+                </div>
+                <div class="export-preview-controls" id="logoExportControls" hidden>
+                    <label class="field-label" for="logoPreviewShape">Logo frame</label>
+                    <select class="field-select" id="logoPreviewShape">
+                        <option value="square">Square</option>
+                        <option value="circle">Circle</option>
+                    </select>
+                </div>
+                <div class="export-preview-controls" id="youtubeExportControls" hidden>
+                    <label class="field-label" for="youtubePreviewSurface">Preview on</label>
+                    <select class="field-select" id="youtubePreviewSurface">
+                        <option value="desktop">Desktop</option>
+                        <option value="tablet">Tablet</option>
+                        <option value="mobile">Mobile</option>
+                        <option value="tv">TV</option>
+                    </select>
+                </div>
+                <div class="export-preview-controls" id="youtubeLayoutControls" hidden>
+                    <label class="field-label" for="youtubePreviewLayout">Preview layout</label>
+                    <select class="field-select" id="youtubePreviewLayout">
+                        <option value="channel">Channel page</option>
+                        <option value="image">Banner image only</option>
+                    </select>
+                </div>
+                <div class="export-preview-stage" id="exportPreviewStage">
+                    <img id="exportPreview" class="export-preview" alt="Preview of the exported design">
+                    <div class="export-preview-panel" id="wallpaperMockupPanel" hidden>
+                        <div class="wallpaper-device-preview" id="wallpaperDevicePreview" data-frame="phone" data-orientation="portrait">
+                            <div class="wallpaper-device-screen">
+                                <img id="wallpaperMockupImage" alt="Wallpaper shown in a device mockup">
+                                <div class="wallpaper-lock-preview" id="wallpaperLockPreview" hidden>
+                                <span class="wallpaper-preview-status">
+                                    <span id="wallpaperLockStatusTime"></span>
+                                    <span class="wallpaper-preview-status-icons" aria-hidden="true"><i class="fas fa-signal"></i><i class="fas fa-wifi"></i><i class="fas fa-battery-three-quarters"></i></span>
+                                </span>
+                                <span class="wallpaper-preview-dynamic-island" aria-hidden="true"></span>
+                                <span class="wallpaper-preview-date" id="wallpaperLockDate"></span>
+                                <span class="wallpaper-preview-clock" id="wallpaperLockClock"></span>
+                                <span class="wallpaper-lock-controls" aria-hidden="true"><span><i class="fas fa-lightbulb"></i></span><span><i class="fas fa-camera"></i></span></span>
+                                </div>
+                                <div class="wallpaper-home-preview" id="wallpaperHomePreview" hidden>
+                                <span class="wallpaper-preview-status">
+                                    <span id="wallpaperHomeStatusTime"></span>
+                                    <span class="wallpaper-preview-status-icons" aria-hidden="true"><i class="fas fa-signal"></i><i class="fas fa-wifi"></i><i class="fas fa-battery-three-quarters"></i></span>
+                                </span>
+                                <span class="wallpaper-preview-dynamic-island" aria-hidden="true"></span>
+                                <div class="wallpaper-home-grid" aria-hidden="true">
+                                    <span class="wallpaper-home-app" data-app="calendar"><span class="wallpaper-home-app-icon"><i class="fas fa-calendar-day"></i></span><span>Calendar</span></span>
+                                    <span class="wallpaper-home-app" data-app="photos"><span class="wallpaper-home-app-icon"><i class="fas fa-images"></i></span><span>Photos</span></span>
+                                    <span class="wallpaper-home-app" data-app="maps"><span class="wallpaper-home-app-icon"><i class="fas fa-map-marker-alt"></i></span><span>Maps</span></span>
+                                    <span class="wallpaper-home-app" data-app="mail"><span class="wallpaper-home-app-icon"><i class="fas fa-envelope"></i></span><span>Mail</span></span>
+                                    <span class="wallpaper-home-app" data-app="clock"><span class="wallpaper-home-app-icon"><i class="fas fa-clock"></i></span><span>Clock</span></span>
+                                    <span class="wallpaper-home-app" data-app="weather"><span class="wallpaper-home-app-icon"><i class="fas fa-cloud-sun"></i></span><span>Weather</span></span>
+                                    <span class="wallpaper-home-app" data-app="notes"><span class="wallpaper-home-app-icon"><i class="fas fa-sticky-note"></i></span><span>Notes</span></span>
+                                    <span class="wallpaper-home-app" data-app="music"><span class="wallpaper-home-app-icon"><i class="fas fa-music"></i></span><span>Music</span></span>
+                                </div>
+                                <div class="wallpaper-home-dock" aria-hidden="true">
+                                    <span class="wallpaper-home-app" data-app="phone"><span class="wallpaper-home-app-icon"><i class="fas fa-phone"></i></span></span>
+                                    <span class="wallpaper-home-app" data-app="browser"><span class="wallpaper-home-app-icon"><i class="fas fa-compass"></i></span></span>
+                                    <span class="wallpaper-home-app" data-app="messages"><span class="wallpaper-home-app-icon"><i class="fas fa-comment"></i></span></span>
+                                    <span class="wallpaper-home-app" data-app="music"><span class="wallpaper-home-app-icon"><i class="fas fa-music"></i></span></span>
+                                </div>
+                                <span class="wallpaper-home-indicator" aria-hidden="true"></span>
+                                </div>
+                                <div class="wallpaper-desktop-preview" id="wallpaperDesktopPreview" role="img" aria-label="Illustrative Mac desktop with desktop items at the left and a Dock at the bottom" hidden>
+                                    <div class="wallpaper-desktop-menubar" aria-hidden="true">
+                                        <strong>Finder</strong><span>File</span><span>Edit</span><span>View</span><span>Go</span><span>Window</span><span>Help</span>
+                                    <span class="wallpaper-desktop-menubar-status">Wi-Fi　•••　<span id="wallpaperDesktopClock"></span></span>
+                                    </div>
+                                    <div class="wallpaper-desktop-icons" aria-hidden="true">
+                                    <span class="wallpaper-desktop-icon"><span class="wallpaper-desktop-icon-glyph"><i class="fas fa-hdd"></i></span><span>Sample drive</span></span>
+                                    <span class="wallpaper-desktop-icon"><span class="wallpaper-desktop-icon-glyph"><i class="fas fa-folder"></i></span><span>Sample folder</span></span>
+                                    <span class="wallpaper-desktop-icon"><span class="wallpaper-desktop-icon-glyph"><i class="fas fa-image"></i></span><span>Sample image</span></span>
+                                    </div>
+                                    <div class="wallpaper-desktop-dock" aria-hidden="true">
+                                        <span class="wallpaper-desktop-app" data-app="finder"><i class="fas fa-smile"></i></span>
+                                        <span class="wallpaper-desktop-app" data-app="browser"><i class="fas fa-compass"></i></span>
+                                        <span class="wallpaper-desktop-app" data-app="messages"><i class="fas fa-comment"></i></span>
+                                        <span class="wallpaper-desktop-app" data-app="mail"><i class="fas fa-envelope"></i></span>
+                                        <span class="wallpaper-desktop-app" data-app="photos"><i class="fas fa-images"></i></span>
+                                        <span class="wallpaper-desktop-app" data-app="music"><i class="fas fa-music"></i></span>
+                                        <span class="wallpaper-desktop-dock-separator"></span>
+                                        <span class="wallpaper-desktop-trash"><i class="fas fa-trash-alt"></i></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="export-preview-panel" id="logoMockupPanel" hidden>
+                        <div class="logo-preview-frame" id="logoPreviewFrame" data-shape="square">
+                            <img id="logoMockupImage" alt="Logo shown in a square or circular frame">
+                            <svg class="logo-preview-outline" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+                                <rect id="logoSquareOutline" x="2" y="2" width="96" height="96" rx="5"></rect>
+                                <circle id="logoCircleOutline" cx="50" cy="50" r="47"></circle>
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="export-preview-panel" id="youtubeMockupPanel" hidden>
+                        <div class="youtube-mockup" id="youtubeMockup" data-surface="desktop">
+                            <div class="youtube-mockup-bar">
+                                <span class="youtube-mockup-brand"><span class="youtube-mockup-play" aria-hidden="true">▶</span>YouTube</span>
+                                <span class="youtube-mockup-search" aria-hidden="true"></span>
+                                <span class="youtube-mockup-menu" aria-hidden="true">•••</span>
+                            </div>
+                            <div class="youtube-mockup-banner" id="youtubeMockupBanner">
+                                <img id="youtubeMockupImage" alt="Banner shown in an illustrative channel preview">
+                            </div>
+                            <div class="youtube-mockup-channel">
+                                <span class="youtube-mockup-avatar" aria-label="Placeholder channel avatar">?</span>
+                                <span class="youtube-mockup-channel-name"><strong>Your channel</strong><span>@yourchannel</span><small>Channel banner preview</small></span>
+                                <span class="youtube-mockup-subscribe">Subscribe</span>
+                            </div>
+                            <div class="youtube-mockup-tabs" aria-hidden="true"><span>HOME</span><span>VIDEOS</span><span>SHORTS</span><span>PLAYLISTS</span></div>
+                            <div class="youtube-mockup-videos" aria-hidden="true"><span class="youtube-mockup-video"></span><span class="youtube-mockup-video"></span><span class="youtube-mockup-video"></span></div>
+                        </div>
+                    </div>
+                </div>
+                <p class="helper-text" id="exportPreviewNote">The download keeps the listed pixel dimensions; the mockup changes only the preview.</p>
+                <p id="shareFeedback" class="helper-text" role="status" hidden></p>
+                <section class="share-links-panel" id="shareLinksPanel" aria-labelledby="shareLinksTitle" hidden>
+                    <h3 id="shareLinksTitle">Share your design</h3>
+                    <label class="share-caption-label" for="shareCaptionInput">Add a caption</label>
+                    <textarea id="shareCaptionInput" rows="3">Check out this design I made with TextBI! What do you think?</textarea>
+                    <p id="shareMessagePreview"></p>
+                    <p>On compatible devices, share the image file and caption directly. Social links open each platform's composer; some accept only the TextBI link. They cannot attach this locally saved image, so download it and add it to your post.</p>
+                    <div class="share-platforms" aria-label="Social sharing options">
+                        <a class="share-platform" id="shareXLink" aria-label="Share on X" title="X" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-x-twitter" aria-hidden="true"></i></a>
+                        <a class="share-platform" id="shareFacebookLink" aria-label="Share on Facebook" title="Facebook" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-facebook-f" aria-hidden="true"></i></a>
+                        <a class="share-platform" id="shareLinkedInLink" aria-label="Share on LinkedIn" title="LinkedIn" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-linkedin-in" aria-hidden="true"></i></a>
+                        <a class="share-platform" id="shareWhatsAppLink" aria-label="Share on WhatsApp" title="WhatsApp" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i></a>
+                        <a class="share-platform" id="shareTelegramLink" aria-label="Share on Telegram" title="Telegram" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-telegram" aria-hidden="true"></i></a>
+                        <a class="share-platform" id="shareRedditLink" aria-label="Share on Reddit" title="Reddit" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-reddit-alien" aria-hidden="true"></i></a>
+                        <a class="share-platform" id="shareEmailLink" aria-label="Share by email" title="Email"><i class="fa-solid fa-envelope" aria-hidden="true"></i></a>
+                    </div>
+                    <button type="button" id="shareImageNativeBtn" hidden><i class="fa-solid fa-share-nodes" aria-hidden="true"></i> Share image from this device</button>
+                    <button type="button" id="copyShareTextBtn">Copy caption and TextBI link</button>
+                </section>
                 <div class="export-buttons">
                     <button class="export-btn export-download" id="finalDownloadBtn" type="button" disabled>
                         <i class="fas fa-download"></i> Download Image
@@ -2729,6 +3789,9 @@
                         <i class="fas fa-times"></i> Cancel
                     </button>
                 </div>
+                <button class="export-btn export-share" id="shareDesignBtn" type="button" aria-expanded="false" aria-controls="shareLinksPanel" disabled>
+                    <i class="fas fa-share-alt" aria-hidden="true"></i> Share
+                </button>
             </div>
         </div>
 
@@ -2738,7 +3801,7 @@
             <h3>Free online wallpaper maker</h3>
             <p>Wallpaper mode uses your device's detected screen size and pixel ratio. The preview scales to fit the browser, while the canvas caption and export preview show the output dimensions. Very large canvases are capped at 8192 pixels on their longest edge.</p>
             <h3>Free online YouTube banner maker</h3>
-            <p>Design YouTube channel art on a 2560 × 1440 pixel canvas. Add a title and optional subtitle, choose an image or color background, and use the central safe-area guide, scaled from YouTube’s published minimum safe-area proportions, to compose for desktop, tablet/mobile, and TV. Export as PNG or JPEG.</p>
+            <p>Design YouTube channel art on a 2560 × 1440 pixel canvas. Add a title and optional subtitle, choose an image or color background, and use the central safe-area guide, scaled from YouTube’s minimum safe-area proportions, to compose for desktop, tablet/mobile, and TV. The export preview shows modeled display areas for desktop, tablet, mobile, and TV; verify the final upload in YouTube Studio. Export as PNG or JPEG.</p>
             <h3>Free online text logo maker</h3>
             <p>Create a square logo with custom text, font, and colors on a 1024 × 1024 canvas. Choose PNG to preserve a transparent background, or JPEG for a white-background copy.</p>
             <h3>Canvas sizes and exports</h3>
@@ -3000,6 +4063,43 @@
         const cancelExportBtn = document.getElementById('cancelExportBtn');
         const exportFormatInput = document.getElementById('exportFormat');
         const exportDescription = document.getElementById('exportDescription');
+        const exportPreviewNote = document.getElementById('exportPreviewNote');
+        const shareDesignBtn = document.getElementById('shareDesignBtn');
+        const shareLinksPanel = document.getElementById('shareLinksPanel');
+        const shareCaptionInput = document.getElementById('shareCaptionInput');
+        const shareMessagePreview = document.getElementById('shareMessagePreview');
+        const shareFeedback = document.getElementById('shareFeedback');
+        const copyShareTextBtn = document.getElementById('copyShareTextBtn');
+        const shareImageNativeBtn = document.getElementById('shareImageNativeBtn');
+        const wallpaperExportControls = document.getElementById('wallpaperExportControls');
+        const wallpaperPreviewFrameInput = document.getElementById('wallpaperPreviewFrame');
+        const rotateDevicePreviewBtn = document.getElementById('rotateDevicePreviewBtn');
+        const wallpaperMockupPanel = document.getElementById('wallpaperMockupPanel');
+        const wallpaperDevicePreview = document.getElementById('wallpaperDevicePreview');
+        const wallpaperMockupImage = document.getElementById('wallpaperMockupImage');
+        const wallpaperLockPreview = document.getElementById('wallpaperLockPreview');
+        const wallpaperLockStatusTime = document.getElementById('wallpaperLockStatusTime');
+        const wallpaperLockClock = document.getElementById('wallpaperLockClock');
+        const wallpaperLockDate = document.getElementById('wallpaperLockDate');
+        const wallpaperHomePreview = document.getElementById('wallpaperHomePreview');
+        const wallpaperHomeStatusTime = document.getElementById('wallpaperHomeStatusTime');
+        const wallpaperDesktopPreview = document.getElementById('wallpaperDesktopPreview');
+        const wallpaperDesktopClock = document.getElementById('wallpaperDesktopClock');
+        const logoExportControls = document.getElementById('logoExportControls');
+        const logoPreviewShapeInput = document.getElementById('logoPreviewShape');
+        const logoMockupPanel = document.getElementById('logoMockupPanel');
+        const logoPreviewFrame = document.getElementById('logoPreviewFrame');
+        const logoMockupImage = document.getElementById('logoMockupImage');
+        const logoSquareOutline = document.getElementById('logoSquareOutline');
+        const logoCircleOutline = document.getElementById('logoCircleOutline');
+        const youtubeExportControls = document.getElementById('youtubeExportControls');
+        const youtubeLayoutControls = document.getElementById('youtubeLayoutControls');
+        const youtubePreviewSurfaceInput = document.getElementById('youtubePreviewSurface');
+        const youtubePreviewLayoutInput = document.getElementById('youtubePreviewLayout');
+        const youtubeMockupPanel = document.getElementById('youtubeMockupPanel');
+        const youtubeMockup = document.getElementById('youtubeMockup');
+        const youtubeMockupBanner = document.getElementById('youtubeMockupBanner');
+        const youtubeMockupImage = document.getElementById('youtubeMockupImage');
         const screenshotContainer = document.getElementById('screenshotContainer');
         const workspaceGrid = document.getElementById('workspaceGrid');
         const editorStatus = document.getElementById('editorStatus');
@@ -3024,6 +4124,12 @@
         const exportJumpBtn = document.getElementById('exportJumpBtn');
         const imageFramingControls = document.getElementById('imageFramingControls');
         const wallpaperUseInput = document.getElementById('wallpaperUse');
+        const wallpaperTargetDeviceInput = document.getElementById('wallpaperTargetDevice');
+        const wallpaperOrientationControls = document.getElementById('wallpaperOrientationControls');
+        const wallpaperOrientationInput = document.getElementById('wallpaperOrientation');
+        const wallpaperCustomSizeControls = document.getElementById('wallpaperCustomSizeControls');
+        const wallpaperCustomWidthInput = document.getElementById('wallpaperCustomWidth');
+        const wallpaperCustomHeightInput = document.getElementById('wallpaperCustomHeight');
         const wallpaperImageTextMaskInput = document.getElementById('wallpaperImageTextMask');
         const wallpaperMaskImageOpacityControl = document.getElementById('wallpaperMaskImageOpacityControl');
         const wallpaperMaskImageOpacityInput = document.getElementById('wallpaperMaskImageOpacity');
@@ -3227,9 +4333,25 @@
         let blendLabels = ["Normal", "Screen", "Overlay", "Multiply", "Hard Light"];
         let currentMode = "behind";
         const maximumWallpaperDimension = 8192;
+        const wallpaperDeviceProfiles = Object.freeze({
+            'iphone-18-pro': { name: 'iPhone 18 Pro', width: 1206, height: 2622, frame: 'phone' },
+            'iphone-18-pro-max': { name: 'iPhone 18 Pro Max', width: 1320, height: 2868, frame: 'phone' },
+            'iphone-air': { name: 'iPhone Air', width: 1260, height: 2736, frame: 'phone' },
+            'iphone-17': { name: 'iPhone 17', width: 1206, height: 2622, frame: 'phone' },
+            'ipad-pro-11': { name: '11-inch iPad Pro', width: 1668, height: 2420, frame: 'tablet' },
+            'ipad-pro-13': { name: '13-inch iPad Pro', width: 2064, height: 2752, frame: 'tablet' }
+        });
+        const youtubeBannerDisplayAreas = Object.freeze({
+            desktop: { width: 2560, height: 422.5, left: 0, top: 508.75 },
+            tablet: { width: 1855, height: 422.5, left: 352.5, top: 508.75 },
+            mobile: { width: 1543.75, height: 422.5, left: 508.125, top: 508.75 },
+            tv: { width: 2560, height: 1440, left: 0, top: 0 }
+        });
         let wallpaperSize = getDeviceWallpaperSize();
         let exportPreviewUrl = null;
         let exportBlob = null;
+        let wallpaperPreviewOrientation = null;
+        let youtubeBannerResizeObserver = null;
         const editorHistory = [];
         const editorFuture = [];
         const historyImageObjectUrls = new Set();
@@ -3301,11 +4423,81 @@
 
         function updateWallpaperCanvas() {
             screenshotContainer.style.setProperty('--canvas-aspect', `${wallpaperSize.width} / ${wallpaperSize.height}`);
-            canvasDimensions.textContent = `${wallpaperSize.width.toLocaleString()} × ${wallpaperSize.height.toLocaleString()} px · Device`;
+            const target = wallpaperTargetDeviceInput.value;
+            if (target === 'custom') {
+                wallpaperCustomWidthInput.value = String(wallpaperSize.width);
+                wallpaperCustomHeightInput.value = String(wallpaperSize.height);
+            }
+            const profile = wallpaperDeviceProfiles[target];
+            const targetLabel = target === 'current'
+                ? 'Device'
+                : target === 'custom'
+                    ? 'Custom'
+                    : `${profile.name} · ${wallpaperOrientationInput.value}`;
+            canvasDimensions.textContent = `${wallpaperSize.width.toLocaleString()} × ${wallpaperSize.height.toLocaleString()} px · ${targetLabel}`;
+            setCanvasZoom(canvasZoom);
+        }
+
+        function updateWallpaperTargetControls() {
+            const target = wallpaperTargetDeviceInput.value;
+            wallpaperOrientationControls.hidden = target === 'current' || target === 'custom';
+            wallpaperCustomSizeControls.hidden = target !== 'custom';
+            if (target === 'custom') {
+                if (!wallpaperCustomWidthInput.value) {
+                    wallpaperCustomWidthInput.value = String(wallpaperSize.width);
+                }
+                if (!wallpaperCustomHeightInput.value) {
+                    wallpaperCustomHeightInput.value = String(wallpaperSize.height);
+                }
+            }
+        }
+
+        function getWallpaperTargetSize() {
+            const target = wallpaperTargetDeviceInput.value;
+            if (target === 'current') {
+                return getDeviceWallpaperSize();
+            }
+            if (target === 'custom') {
+                return {
+                    width: Number(wallpaperCustomWidthInput.value),
+                    height: Number(wallpaperCustomHeightInput.value)
+                };
+            }
+
+            const profile = wallpaperDeviceProfiles[target];
+            if (!profile) {
+                throw new Error('Choose a supported wallpaper device or custom dimensions.');
+            }
+            return wallpaperOrientationInput.value === 'landscape'
+                ? { width: profile.height, height: profile.width }
+                : { width: profile.width, height: profile.height };
+        }
+
+        function updateWallpaperTargetSize() {
+            updateWallpaperTargetControls();
+            const size = getWallpaperTargetSize();
+            if (!Number.isInteger(size.width) || !Number.isInteger(size.height) ||
+                size.width < 1 || size.width > maximumWallpaperDimension ||
+                size.height < 1 || size.height > maximumWallpaperDimension) {
+                if (wallpaperTargetDeviceInput.value === 'custom') {
+                    wallpaperCustomWidthInput.value = String(wallpaperSize.width);
+                    wallpaperCustomHeightInput.value = String(wallpaperSize.height);
+                }
+                setEditorStatus('Enter whole-number wallpaper dimensions between 1 and 8,192 pixels.', true);
+                return false;
+            }
+
+            wallpaperSize = size;
+            updateWallpaperCanvas();
+            renderTextLayers();
+            fitTextLayersToCanvas();
+            setEditorStatus(`Wallpaper canvas set to ${size.width.toLocaleString()} × ${size.height.toLocaleString()} pixels. Text layers were fitted to the new canvas.`);
+            recordHistoryState();
+            return true;
         }
 
         function refreshWallpaperSize() {
-            if (currentMode !== 'behind' || isRestoringHistory) {
+            if (currentMode !== 'behind' || isRestoringHistory || wallpaperTargetDeviceInput.value !== 'current') {
                 return;
             }
             wallpaperSize = getDeviceWallpaperSize();
@@ -3735,9 +4927,14 @@
             };
             previewLabel.textContent = labels[mode].title;
             if (mode === 'behind') {
+                if (wallpaperTargetDeviceInput.value === 'current') {
+                    wallpaperSize = getDeviceWallpaperSize();
+                }
+                updateWallpaperTargetControls();
                 updateWallpaperCanvas();
             } else {
                 canvasDimensions.textContent = labels[mode].dimensions;
+                setCanvasZoom(canvasZoom);
             }
             safeAreaGuide.hidden = mode !== 'banner' || !showSafeArea;
             updateCanvasBackground();
@@ -3781,6 +4978,10 @@
                 wallpaperMaskGradientColor2: wallpaperMaskGradientColor2Input.value,
                 wallpaperMaskBackgroundColor: wallpaperMaskBackgroundColorInput.value,
                 wallpaperUse: wallpaperUseInput.value,
+                wallpaperTargetDevice: wallpaperTargetDeviceInput.value,
+                wallpaperOrientation: wallpaperOrientationInput.value,
+                wallpaperCustomWidth: String(Number(wallpaperCustomWidthInput.value) || wallpaperSize.width),
+                wallpaperCustomHeight: String(Number(wallpaperCustomHeightInput.value) || wallpaperSize.height),
                 wallpaperWidth: wallpaperSize.width,
                 wallpaperHeight: wallpaperSize.height,
                 designPreset: activePreset ? activePreset.dataset.preset : ''
@@ -3888,6 +5089,8 @@
                 imagePositionYInput.value = state.imagePositionY;
                 imageZoomInput.value = state.imageZoom;
                 wallpaperUseInput.value = state.wallpaperUse || 'home-screen';
+                wallpaperTargetDeviceInput.value = state.wallpaperTargetDevice || 'current';
+                wallpaperOrientationInput.value = state.wallpaperOrientation || 'portrait';
                 wallpaperImageTextMaskInput.checked = state.wallpaperImageTextMask === true;
                 wallpaperMaskImageOpacityInput.value = state.wallpaperMaskImageOpacity === undefined
                     ? '100'
@@ -3900,6 +5103,9 @@
                     width: Number(state.wallpaperWidth) || getDeviceWallpaperSize().width,
                     height: Number(state.wallpaperHeight) || getDeviceWallpaperSize().height
                 };
+                wallpaperCustomWidthInput.value = String(state.wallpaperCustomWidth || wallpaperSize.width);
+                wallpaperCustomHeightInput.value = String(state.wallpaperCustomHeight || wallpaperSize.height);
+                updateWallpaperTargetControls();
 
                 setEditorMode(state.mode);
                 syncLayerControls();
@@ -4004,13 +5210,24 @@
         function setCanvasZoom(nextZoom) {
             canvasZoom = Math.max(80, Math.min(125, nextZoom));
             screenshotContainer.style.transform = '';
-            screenshotContainer.style.width = `${canvasZoom}%`;
-            screenshotContainer.style.maxWidth = canvasZoom > 100 ? 'none' : '';
+            if (currentMode === 'behind') {
+                const stageWidth = canvasStage.clientWidth || canvasStage.parentElement.clientWidth || 1;
+                const heightLimit = Math.min(window.innerHeight * 0.68, 640);
+                const aspectRatio = wallpaperSize.width / wallpaperSize.height;
+                const fitWidth = Math.min(stageWidth, heightLimit * aspectRatio);
+                screenshotContainer.style.width = `${Math.max(1, fitWidth * canvasZoom / 100)}px`;
+                screenshotContainer.style.maxWidth = 'none';
+            } else {
+                screenshotContainer.style.width = `${canvasZoom}%`;
+                screenshotContainer.style.maxWidth = canvasZoom > 100 ? 'none' : '';
+            }
             canvasStage.dataset.zoomed = String(canvasZoom > 100);
             canvasZoomValue.textContent = `${canvasZoom}%`;
             canvasInstructions.textContent = canvasZoom > 100
                 ? 'Drag an empty area of the canvas to pan. Select text to edit or move it.'
-                : 'Drag text on the canvas to move it, or select a layer to edit it.';
+                : currentMode === 'behind'
+                    ? 'Portrait wallpapers fit the preview height. Zoom changes only the editor view, not export size.'
+                    : 'Drag text on the canvas to move it, or select a layer to edit it.';
             window.requestAnimationFrame(() => {
                 canvasStage.scrollLeft = canvasZoom > 100
                     ? Math.max(0, (canvasStage.scrollWidth - canvasStage.clientWidth) / 2)
@@ -4024,6 +5241,25 @@
             syncLayerControls();
             setSampleImageActive(0);
             setCanvasZoom(100);
+            updateWallpaperTargetControls();
+            if (typeof ResizeObserver !== 'undefined') {
+                youtubeBannerResizeObserver = new ResizeObserver(updateYoutubeBannerCrop);
+                youtubeBannerResizeObserver.observe(youtubeMockupBanner);
+            } else {
+                window.addEventListener('resize', updateYoutubeBannerCrop);
+            }
+            wallpaperTargetDeviceInput.addEventListener('change', updateWallpaperTargetSize);
+            wallpaperOrientationInput.addEventListener('change', updateWallpaperTargetSize);
+            wallpaperCustomWidthInput.addEventListener('change', updateWallpaperTargetSize);
+            wallpaperCustomHeightInput.addEventListener('change', updateWallpaperTargetSize);
+            wallpaperPreviewFrameInput.addEventListener('change', updateExportMockups);
+            rotateDevicePreviewBtn.addEventListener('click', () => {
+                wallpaperPreviewOrientation = wallpaperPreviewOrientation === 'landscape' ? 'portrait' : 'landscape';
+                updateExportMockups();
+            });
+            logoPreviewShapeInput.addEventListener('change', updateExportMockups);
+            youtubePreviewSurfaceInput.addEventListener('change', updateExportMockups);
+            youtubePreviewLayoutInput.addEventListener('change', updateExportMockups);
             canvasZoomOutBtn.addEventListener('click', () => setCanvasZoom(canvasZoom - 10));
             canvasZoomInBtn.addEventListener('click', () => setCanvasZoom(canvasZoom + 10));
             canvasFitBtn.addEventListener('click', () => setCanvasZoom(100));
@@ -4080,6 +5316,7 @@
             });
             uploadedImage.addEventListener('load', updateImageFraming);
             window.addEventListener('resize', refreshWallpaperSize);
+            window.addEventListener('resize', () => setCanvasZoom(canvasZoom));
             if (window.screen && window.screen.orientation) {
                 window.screen.orientation.addEventListener('change', refreshWallpaperSize);
             }
@@ -4490,12 +5727,161 @@
         function closeExportModal() {
             exportOverlay.classList.remove('active');
             finalDownloadBtn.disabled = true;
+            shareDesignBtn.disabled = true;
+            shareDesignBtn.setAttribute('aria-expanded', 'false');
+            shareLinksPanel.hidden = true;
+            shareImageNativeBtn.hidden = true;
+            shareFeedback.hidden = true;
+            wallpaperPreviewOrientation = null;
             if (exportPreviewUrl) {
                 URL.revokeObjectURL(exportPreviewUrl);
                 exportPreviewUrl = null;
             }
-            exportPreview.removeAttribute('src');
+            [exportPreview, wallpaperMockupImage, logoMockupImage, youtubeMockupImage].forEach((image) => {
+                image.removeAttribute('src');
+            });
             exportBlob = null;
+        }
+
+        function getExportFilename() {
+            const safeTitle = getTitleLayer().text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'design';
+            const modeName = currentMode === 'behind' ? 'wallpaper' : currentMode === 'banner' ? 'youtube-banner' : 'logo';
+            const wallpaperDestination = currentMode === 'behind' ? `-${wallpaperUseInput.value}` : '';
+            const extension = exportFormatInput.value === 'image/png' ? 'png' : 'jpg';
+            return `textbi-${modeName}${wallpaperDestination}-${safeTitle}.${extension}`;
+        }
+
+        function getShareDetails() {
+            const canonicalLink = document.querySelector('link[rel="canonical"]');
+            const appUrl = new URL(canonicalLink ? canonicalLink.href : window.location.href);
+            appUrl.search = '';
+            appUrl.hash = '';
+            appUrl.searchParams.set('mode', currentMode === 'behind' ? 'wallpaper' : currentMode);
+
+            return { appUrl: appUrl.href, message: shareCaptionInput.value.trim() };
+        }
+
+        function setShareLink(id, href) {
+            document.getElementById(id).href = href;
+        }
+
+        function updateShareLinks(details) {
+            const messageAndUrl = [details.message, details.appUrl].filter(Boolean).join('\n');
+            const xUrl = new URL('https://twitter.com/intent/tweet');
+            xUrl.searchParams.set('text', details.message);
+            xUrl.searchParams.set('url', details.appUrl);
+
+            const facebookUrl = new URL('https://www.facebook.com/sharer/sharer.php');
+            facebookUrl.searchParams.set('u', details.appUrl);
+            facebookUrl.searchParams.set('quote', details.message);
+
+            const linkedInUrl = new URL('https://www.linkedin.com/sharing/share-offsite/');
+            linkedInUrl.searchParams.set('url', details.appUrl);
+
+            const whatsAppUrl = new URL('https://api.whatsapp.com/send');
+            whatsAppUrl.searchParams.set('text', messageAndUrl);
+
+            const telegramUrl = new URL('https://t.me/share/url');
+            telegramUrl.searchParams.set('url', details.appUrl);
+            telegramUrl.searchParams.set('text', details.message);
+
+            const redditUrl = new URL('https://www.reddit.com/submit');
+            redditUrl.searchParams.set('url', details.appUrl);
+            redditUrl.searchParams.set('title', details.message || 'A design made with TextBI');
+
+            setShareLink('shareXLink', xUrl.href);
+            setShareLink('shareFacebookLink', facebookUrl.href);
+            setShareLink('shareLinkedInLink', linkedInUrl.href);
+            setShareLink('shareWhatsAppLink', whatsAppUrl.href);
+            setShareLink('shareTelegramLink', telegramUrl.href);
+            setShareLink('shareRedditLink', redditUrl.href);
+            setShareLink('shareEmailLink', `mailto:?subject=${encodeURIComponent('A design I made with TextBI')}&body=${encodeURIComponent(messageAndUrl)}`);
+            shareMessagePreview.textContent = messageAndUrl;
+        }
+
+        function showShareLinks(details) {
+            updateShareLinks(details);
+            shareImageNativeBtn.hidden = !canShareCurrentExportFile();
+            shareLinksPanel.hidden = false;
+            shareDesignBtn.setAttribute('aria-expanded', 'true');
+            shareFeedback.hidden = true;
+            shareCaptionInput.focus();
+        }
+
+        function createExportFile() {
+            if (!exportBlob || typeof File === 'undefined') {
+                return null;
+            }
+            return new File([exportBlob], getExportFilename(), { type: exportBlob.type });
+        }
+
+        function canShareCurrentExportFile() {
+            const file = createExportFile();
+            if (!file || typeof navigator.share !== 'function' || typeof navigator.canShare !== 'function') {
+                return false;
+            }
+            try {
+                return navigator.canShare({ files: [file] });
+            } catch (error) {
+                console.error('Could not check image sharing support:', error);
+                return false;
+            }
+        }
+
+        async function shareExportedImage() {
+            if (!exportBlob) {
+                shareFeedback.textContent = 'Generate an image preview before sharing.';
+                shareFeedback.hidden = false;
+                return;
+            }
+
+            const details = getShareDetails();
+            const file = createExportFile();
+            if (!file || !canShareCurrentExportFile()) {
+                shareImageNativeBtn.hidden = true;
+                shareFeedback.textContent = 'This browser cannot share the image file directly. Use a social icon below, then attach the downloaded image.';
+                shareFeedback.hidden = false;
+                return;
+            }
+            const shareData = {
+                files: [file],
+                title: 'A design I made with TextBI',
+                text: [details.message, details.appUrl].filter(Boolean).join('\n')
+            };
+
+            try {
+                await navigator.share(shareData);
+                shareFeedback.textContent = 'The exported image was shared from your device.';
+                shareFeedback.hidden = false;
+            } catch (error) {
+                if (error && error.name === 'AbortError') {
+                    return;
+                }
+                console.error('Could not share the exported image:', error);
+                showShareLinks(details);
+                shareFeedback.textContent = 'Image sharing was unavailable. Use Download Image or choose a social link and attach the downloaded image.';
+                shareFeedback.hidden = false;
+            }
+        }
+
+        async function copyShareMessage() {
+            const details = getShareDetails();
+            const messageAndUrl = [details.message, details.appUrl].filter(Boolean).join('\n');
+            updateShareLinks(details);
+            if (!navigator.clipboard || typeof navigator.clipboard.writeText !== 'function') {
+                shareFeedback.textContent = 'Clipboard access is unavailable. Select and copy the caption and link shown above.';
+                shareFeedback.hidden = false;
+                return;
+            }
+            try {
+                await navigator.clipboard.writeText(messageAndUrl);
+                shareFeedback.textContent = 'Message and TextBI link copied.';
+                shareFeedback.hidden = false;
+            } catch (error) {
+                console.error('Could not copy the share message:', error);
+                shareFeedback.textContent = 'Could not copy the message. Select and copy it from the text above.';
+                shareFeedback.hidden = false;
+            }
         }
         
         // Generate preset colors
@@ -4605,8 +5991,10 @@
             return { width: rect.width, height: rect.height };
         }
 
-        function fitTextToCanvas() {
-            const layer = getSelectedLayer();
+        function fitTextToCanvas(layer = getSelectedLayer()) {
+            if (!layer || !layer.text || layer.visible === false) {
+                return;
+            }
             const minimumSize = Number(textSizeSlider.min);
             let low = minimumSize;
             let high = Math.min(Number(textSizeSlider.max), Math.max(minimumSize, layer.fontSize));
@@ -4628,9 +6016,18 @@
             }
 
             layer.fontSize = fittedSize;
-            textSizeSlider.value = String(fittedSize);
-            updateTextSize();
-            syncLayerControls();
+            const layerIndex = textLayers.indexOf(layer);
+            if (getSelectedLayer().id === layer.id) {
+                textSizeSlider.value = String(fittedSize);
+                updateTextSize();
+                syncLayerControls();
+            } else {
+                applyLayerStyles(layer, layerIndex);
+            }
+        }
+
+        function fitTextLayersToCanvas() {
+            textLayers.forEach((layer) => fitTextToCanvas(layer));
         }
         
         function loadImageCandidate(source) {
@@ -5097,6 +6494,7 @@
             const layers = createDefaultTextLayers();
             const title = layers.find((layer) => layer.type === 'title');
             const subtitle = layers.find((layer) => layer.type === 'subtitle');
+            const freshWallpaperSize = getDeviceWallpaperSize();
             return {
                 mode: 'behind',
                 imageSource: sampleImages[0].dataset.src,
@@ -5127,8 +6525,12 @@
                 wallpaperMaskGradientColor2: '#00BFFF',
                 wallpaperMaskBackgroundColor: wallpaperMaskBackgroundColorInput.defaultValue,
                 wallpaperUse: 'home-screen',
-                wallpaperWidth: wallpaperSize.width,
-                wallpaperHeight: wallpaperSize.height,
+                wallpaperTargetDevice: 'current',
+                wallpaperOrientation: 'portrait',
+                wallpaperCustomWidth: String(freshWallpaperSize.width),
+                wallpaperCustomHeight: String(freshWallpaperSize.height),
+                wallpaperWidth: freshWallpaperSize.width,
+                wallpaperHeight: freshWallpaperSize.height,
                 designPreset: ''
             };
         }
@@ -5332,6 +6734,20 @@
 
             const wallpaperWidth = state.wallpaperWidth === undefined ? getDeviceWallpaperSize().width : Number(state.wallpaperWidth);
             const wallpaperHeight = state.wallpaperHeight === undefined ? getDeviceWallpaperSize().height : Number(state.wallpaperHeight);
+            const wallpaperTargetDevice = state.wallpaperTargetDevice === undefined
+                ? 'current'
+                : state.wallpaperTargetDevice;
+            const wallpaperOrientation = state.wallpaperOrientation === undefined ? 'portrait' : state.wallpaperOrientation;
+            const wallpaperCustomWidth = state.wallpaperCustomWidth === undefined
+                ? wallpaperWidth
+                : Number(state.wallpaperCustomWidth);
+            const wallpaperCustomHeight = state.wallpaperCustomHeight === undefined
+                ? wallpaperHeight
+                : Number(state.wallpaperCustomHeight);
+            if (!['current', 'custom', ...Object.keys(wallpaperDeviceProfiles)].includes(wallpaperTargetDevice) ||
+                !['portrait', 'landscape'].includes(wallpaperOrientation)) {
+                throw new Error('The project contains an unsupported wallpaper device setting.');
+            }
             if (state.wallpaperImageTextMask !== undefined && typeof state.wallpaperImageTextMask !== 'boolean') {
                 throw new Error('The project contains an invalid wallpaper text-mask setting.');
             }
@@ -5352,6 +6768,24 @@
                 wallpaperWidth < 1 || wallpaperWidth > maximumWallpaperDimension ||
                 wallpaperHeight < 1 || wallpaperHeight > maximumWallpaperDimension) {
                 throw new Error('The project contains an invalid wallpaper resolution.');
+            }
+            if (!Number.isInteger(wallpaperCustomWidth) || !Number.isInteger(wallpaperCustomHeight) ||
+                wallpaperCustomWidth < 1 || wallpaperCustomWidth > maximumWallpaperDimension ||
+                wallpaperCustomHeight < 1 || wallpaperCustomHeight > maximumWallpaperDimension) {
+                throw new Error('The project contains invalid custom wallpaper dimensions.');
+            }
+            if (wallpaperTargetDevice === 'custom' &&
+                (wallpaperWidth !== wallpaperCustomWidth || wallpaperHeight !== wallpaperCustomHeight)) {
+                throw new Error('The project custom wallpaper size does not match its canvas.');
+            }
+            const wallpaperProfile = wallpaperDeviceProfiles[wallpaperTargetDevice];
+            if (wallpaperProfile) {
+                const expectedSize = wallpaperOrientation === 'landscape'
+                    ? { width: wallpaperProfile.height, height: wallpaperProfile.width }
+                    : { width: wallpaperProfile.width, height: wallpaperProfile.height };
+                if (wallpaperWidth !== expectedSize.width || wallpaperHeight !== expectedSize.height) {
+                    throw new Error('The project wallpaper size does not match its selected device profile.');
+                }
             }
 
             const sampleIndex = image.sampleIndex;
@@ -5387,6 +6821,10 @@
                         : state.wallpaperMaskImageOpacity),
                     wallpaperMaskBackgroundMode,
                     wallpaperMaskBackgroundColor,
+                    wallpaperTargetDevice,
+                    wallpaperOrientation,
+                    wallpaperCustomWidth: String(wallpaperCustomWidth),
+                    wallpaperCustomHeight: String(wallpaperCustomHeight),
                     customFonts: projectFonts.map((font) => Object.assign({}, font)),
                     wallpaperWidth,
                     wallpaperHeight
@@ -6090,7 +7528,117 @@
             hiddenCtx.restore();
         }
 
+        function updateExportMockups() {
+            wallpaperExportControls.hidden = currentMode !== 'behind';
+            logoExportControls.hidden = currentMode !== 'logo';
+            youtubeExportControls.hidden = currentMode !== 'banner';
+            youtubeLayoutControls.hidden = currentMode !== 'banner';
+
+            const showWallpaperImage = currentMode === 'behind' && wallpaperPreviewFrameInput.value === 'image';
+            const showLogoFrame = currentMode === 'logo';
+            const showYoutubeImage = currentMode === 'banner' && youtubePreviewLayoutInput.value === 'image';
+            const showYoutubeChannel = currentMode === 'banner' && !showYoutubeImage;
+            wallpaperMockupPanel.hidden = currentMode !== 'behind' || showWallpaperImage;
+            logoMockupPanel.hidden = !showLogoFrame;
+            youtubeMockupPanel.hidden = !showYoutubeChannel;
+            exportPreview.hidden = !(showWallpaperImage || showYoutubeImage);
+
+            const previewImages = [exportPreview, wallpaperMockupImage, logoMockupImage, youtubeMockupImage];
+            previewImages.forEach((image) => {
+                if (exportPreviewUrl) {
+                    image.src = exportPreviewUrl;
+                } else {
+                    image.removeAttribute('src');
+                }
+            });
+
+            if (currentMode === 'behind') {
+                updateWallpaperPreviewTime();
+                const selectedFrame = wallpaperPreviewFrameInput.value;
+                const profile = wallpaperDeviceProfiles[wallpaperTargetDeviceInput.value];
+                const aspectRatio = wallpaperSize.width / wallpaperSize.height;
+                const autoFrame = profile
+                    ? profile.frame
+                    : aspectRatio > 1.08 ? 'desktop' : aspectRatio > 0.62 ? 'tablet' : 'phone';
+                wallpaperDevicePreview.dataset.frame = selectedFrame === 'auto' ? autoFrame : selectedFrame;
+                wallpaperPreviewOrientation = wallpaperPreviewOrientation ||
+                    (wallpaperSize.width > wallpaperSize.height ? 'landscape' : 'portrait');
+                wallpaperDevicePreview.dataset.orientation = wallpaperPreviewOrientation;
+                const isDesktopPreview = wallpaperDevicePreview.dataset.frame === 'desktop';
+                const isRotatableFrame = ['phone', 'tablet'].includes(wallpaperDevicePreview.dataset.frame);
+                const nextPreviewOrientation = wallpaperPreviewOrientation === 'landscape' ? 'portrait' : 'landscape';
+                rotateDevicePreviewBtn.hidden = !isRotatableFrame;
+                rotateDevicePreviewBtn.disabled = !isRotatableFrame;
+                rotateDevicePreviewBtn.setAttribute('aria-pressed', String(wallpaperPreviewOrientation === 'landscape'));
+                rotateDevicePreviewBtn.setAttribute('aria-label', `Rotate device preview to ${nextPreviewOrientation}`);
+                rotateDevicePreviewBtn.title = `Rotate preview to ${nextPreviewOrientation}`;
+                wallpaperDesktopPreview.hidden = !isDesktopPreview;
+                wallpaperLockPreview.hidden = isDesktopPreview || wallpaperUseInput.value !== 'lock-screen';
+                wallpaperHomePreview.hidden = isDesktopPreview || wallpaperUseInput.value !== 'home-screen';
+                exportPreviewNote.textContent = selectedFrame === 'image'
+                    ? 'Image-only view shows the complete exported artwork at the exact pixel dimensions above; no device frame or system UI is included.'
+                    : isDesktopPreview
+                        ? 'Illustrative Mac desktop with sample items at the left and a Dock at the bottom. macOS desktop items, menu bar, Dock placement, and wallpaper fit vary by settings; mockup UI is not included in the exact-size download.'
+                        : `Illustrative ${wallpaperDevicePreview.dataset.frame} in ${wallpaperPreviewOrientation}. Device rotation and sample system UI are preview-only and not included in the download; your OS may position wallpaper and status elements differently.`;
+            } else if (currentMode === 'logo') {
+                const shape = logoPreviewShapeInput.value;
+                logoPreviewFrame.dataset.shape = shape;
+                logoSquareOutline.style.display = shape === 'square' ? '' : 'none';
+                logoCircleOutline.style.display = shape === 'circle' ? '' : 'none';
+                exportPreviewNote.textContent = 'The animated outline and square/circle crop are preview-only. They do not change the exported logo image.';
+            } else {
+                const surface = youtubePreviewSurfaceInput.value;
+                const crop = youtubeBannerDisplayAreas[surface];
+                youtubeMockup.dataset.surface = surface;
+                updateYoutubeBannerCrop();
+                youtubeMockupImage.alt = `YouTube banner shown in the modeled ${surface} crop`;
+                exportPreviewNote.textContent = showYoutubeImage
+                    ? 'Image-only view shows the full 2560 × 1440 px export without a device crop. Choose Channel page to inspect the modeled device crop.'
+                    : `${surface[0].toUpperCase()}${surface.slice(1)} shows a ${crop.width.toLocaleString()} × ${crop.height.toLocaleString()} px window at x ${crop.left.toLocaleString()}, y ${crop.top.toLocaleString()} in the 2560 × 1440 px artwork. The surrounding channel page is illustrative; YouTube recommends at least 2560 × 1440 px and its Studio upload preview is authoritative.`;
+            }
+        }
+
+        function updateYoutubeBannerCrop() {
+            const crop = youtubeBannerDisplayAreas[youtubePreviewSurfaceInput.value];
+            const bannerWidth = youtubeMockupBanner.getBoundingClientRect().width;
+            if (!crop || !bannerWidth) {
+                return;
+            }
+            const scale = bannerWidth / crop.width;
+            youtubeMockupImage.style.width = `${2560 * scale}px`;
+            youtubeMockupImage.style.height = `${1440 * scale}px`;
+            youtubeMockupImage.style.left = `${-crop.left * scale}px`;
+            youtubeMockupImage.style.top = `${-crop.top * scale}px`;
+        }
+
+        function updateWallpaperPreviewTime() {
+            const now = new Date();
+            const deviceTime = new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' }).format(now);
+            const lockDate = new Intl.DateTimeFormat(undefined, { weekday: 'long', month: 'long', day: 'numeric' }).format(now);
+            const desktopTime = new Intl.DateTimeFormat(undefined, {
+                weekday: 'short',
+                hour: 'numeric',
+                minute: '2-digit'
+            }).format(now);
+            wallpaperLockStatusTime.textContent = deviceTime;
+            wallpaperLockClock.textContent = deviceTime;
+            wallpaperLockDate.textContent = lockDate;
+            wallpaperHomeStatusTime.textContent = deviceTime;
+            wallpaperDesktopClock.textContent = desktopTime;
+        }
+
         async function generateManualExport() {
+            if (currentMode === 'behind') {
+                const requestedSize = getWallpaperTargetSize();
+                if (!Number.isInteger(requestedSize.width) || !Number.isInteger(requestedSize.height) ||
+                    requestedSize.width < 1 || requestedSize.width > maximumWallpaperDimension ||
+                    requestedSize.height < 1 || requestedSize.height > maximumWallpaperDimension) {
+                    throw new Error('Enter whole-number wallpaper dimensions between 1 and 8,192 pixels before exporting.');
+                }
+                if (requestedSize.width !== wallpaperSize.width || requestedSize.height !== wallpaperSize.height) {
+                    throw new Error('Apply the selected wallpaper size before exporting.');
+                }
+            }
             const [width, height] = currentMode === 'behind'
                 ? [wallpaperSize.width, wallpaperSize.height]
                 : currentMode === 'logo'
@@ -6133,13 +7681,19 @@
                     ? (formatLabel === 'PNG' ? ' · transparent background' : ' · white background for JPEG')
                     : '';
             exportDescription.textContent = `${formatLabel} · ${width.toLocaleString()} × ${height.toLocaleString()} px${transparencyNote} · ${(blob.size / 1024).toFixed(1)} KB`;
+            updateExportMockups();
             finalDownloadBtn.innerHTML = `<i class="fas fa-download" aria-hidden="true"></i> Download ${formatLabel}`;
             finalDownloadBtn.disabled = false;
+            shareDesignBtn.disabled = false;
+            shareFeedback.hidden = true;
         }
 
         downloadBtn.addEventListener('click', async () => {
             downloadBtn.disabled = true;
             isExporting = true;
+            wallpaperPreviewOrientation = currentMode === 'behind' && wallpaperSize.width > wallpaperSize.height
+                ? 'landscape'
+                : 'portrait';
             downloadBtn.innerHTML = '<i class="fas fa-spinner fa-spin" aria-hidden="true"></i> Preparing…';
             setEditorStatus(`Preparing your full-size ${exportFormatInput.value === 'image/png' ? 'PNG' : 'JPEG'}…`);
             try {
@@ -6196,6 +7750,27 @@
             deferredPrompt = null;
         });
 
+        shareDesignBtn.addEventListener('click', () => {
+            if (!exportBlob) {
+                shareFeedback.textContent = 'Generate an image preview before sharing.';
+                shareFeedback.hidden = false;
+                return;
+            }
+            if (shareLinksPanel.hidden) {
+                showShareLinks(getShareDetails());
+            } else {
+                shareLinksPanel.hidden = true;
+                shareDesignBtn.setAttribute('aria-expanded', 'false');
+                shareFeedback.hidden = true;
+            }
+        });
+        shareImageNativeBtn.addEventListener('click', shareExportedImage);
+        copyShareTextBtn.addEventListener('click', copyShareMessage);
+        shareCaptionInput.addEventListener('input', () => {
+            updateShareLinks(getShareDetails());
+            shareFeedback.hidden = true;
+        });
+
         finalDownloadBtn.addEventListener('click', () => {
             if (!exportBlob) {
                 setEditorStatus('Generate an image preview before downloading.', true);
@@ -6204,11 +7779,8 @@
 
             const downloadUrl = URL.createObjectURL(exportBlob);
             const link = document.createElement('a');
-            const safeTitle = getTitleLayer().text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'design';
-            const modeName = currentMode === 'behind' ? 'wallpaper' : currentMode === 'banner' ? 'youtube-banner' : 'logo';
             link.href = downloadUrl;
-            const wallpaperDestination = currentMode === 'behind' ? `-${wallpaperUseInput.value}` : '';
-            link.download = `textbi-${modeName}${wallpaperDestination}-${safeTitle}.${exportFormatInput.value === 'image/png' ? 'png' : 'jpg'}`;
+            link.download = getExportFilename();
             document.body.appendChild(link);
             link.click();
             link.remove();

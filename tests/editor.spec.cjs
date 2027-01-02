@@ -175,6 +175,88 @@ test('logo PNG transparency and JPEG background match their previews', async ({ 
     expect(jpeg).toEqual({ mime: 'image/jpeg', width: 1024, height: 1024, cornerAlpha: 255 });
 });
 
+test('social fallback links promote TextBI without implying the local design is hosted', async ({ page }) => {
+    await page.addInitScript(() => {
+        Object.defineProperty(navigator, 'canShare', { configurable: true, value: () => false });
+        Object.defineProperty(navigator, 'share', { configurable: true, value: () => Promise.resolve() });
+        Object.defineProperty(navigator, 'clipboard', {
+            configurable: true,
+            value: {
+                writeText: (text) => {
+                    window.__copiedShareText = text;
+                    return Promise.resolve();
+                }
+            }
+        });
+    });
+    await page.goto('/?mode=logo');
+    await page.getByLabel('Selected layer text').fill('Orbit mark');
+    await page.getByRole('button', { name: 'Apply' }).click();
+    await page.locator('#downloadBtn').click();
+    await page.getByRole('button', { name: 'Share', exact: true }).click();
+
+    await expect(page.locator('#shareLinksPanel')).toBeVisible();
+    await expect(page.locator('#shareCaptionInput')).toHaveValue('Check out this design I made with TextBI! What do you think?');
+    await expect(page.locator('#shareLinksPanel')).toContainText('They cannot attach this locally saved image');
+    await expect(page.locator('#shareXLink i')).toHaveClass(/fa-x-twitter/);
+    await expect(page.locator('#shareFacebookLink i')).toHaveClass(/fa-facebook-f/);
+    await expect(page.locator('#shareXLink')).toHaveAttribute('aria-label', 'Share on X');
+
+    await page.locator('#shareCaptionInput').fill('Look what I made! Let me know what you think.');
+    await expect(page.locator('#shareMessagePreview')).toContainText('Look what I made!');
+    const xLink = new URL(await page.locator('#shareXLink').getAttribute('href'));
+    expect(xLink.hostname).toBe('twitter.com');
+    expect(xLink.searchParams.get('url')).toBe('https://anasjdev.github.io/TEXTBI/?mode=logo');
+    expect(xLink.searchParams.get('text')).toBe('Look what I made! Let me know what you think.');
+    await expect(page.locator('#shareFacebookLink')).toHaveAttribute('target', '_blank');
+    await expect(page.locator('#shareFacebookLink')).toHaveAttribute('rel', 'noopener noreferrer');
+    await expect(page.locator('.share-platform')).toHaveCount(7);
+
+    await page.getByRole('button', { name: 'Copy caption and TextBI link' }).click();
+    await expect(page.locator('#shareFeedback')).toHaveText('Message and TextBI link copied.');
+    const copiedText = await page.evaluate(() => window.__copiedShareText);
+    expect(copiedText).toContain('Look what I made! Let me know what you think.');
+    expect(copiedText).toContain('https://anasjdev.github.io/TEXTBI/?mode=logo');
+});
+
+test('native share sends the generated image file, not the preview mockup', async ({ page }) => {
+    await page.addInitScript(() => {
+        Object.defineProperty(navigator, 'canShare', {
+            configurable: true,
+            value: (data) => Array.isArray(data.files) && data.files.length === 1
+        });
+        Object.defineProperty(navigator, 'share', {
+            configurable: true,
+            value: (data) => {
+                const file = data.files[0];
+                window.__sharedDesign = {
+                    title: data.title,
+                    text: data.text,
+                    fileName: file.name,
+                    fileType: file.type,
+                    fileSize: file.size
+                };
+                return Promise.resolve();
+            }
+        });
+    });
+    await page.goto('/?mode=wallpaper');
+    await page.locator('#wallpaperTargetDevice').selectOption('iphone-17');
+    await page.locator('#downloadBtn').click();
+    await page.getByRole('button', { name: 'Share', exact: true }).click();
+    await expect(page.locator('#shareImageNativeBtn')).toBeVisible();
+    await page.getByRole('button', { name: 'Share image from this device' }).click();
+    await expect(page.locator('#shareFeedback')).toHaveText('The exported image was shared from your device.');
+
+    const sharedDesign = await page.evaluate(() => window.__sharedDesign);
+    expect(sharedDesign.title).toBe('A design I made with TextBI');
+    expect(sharedDesign.fileName).toMatch(/^textbi-wallpaper-/);
+    expect(sharedDesign.fileType).toBe('image/png');
+    expect(sharedDesign.fileSize).toBeGreaterThan(0);
+    expect(sharedDesign.text).toContain('Check out this design I made with TextBI! What do you think?');
+    expect(sharedDesign.text).toContain('https://anasjdev.github.io/TEXTBI/?mode=wallpaper');
+});
+
 test('wallpaper dimensions are device-based and banner dimensions stay fixed', async ({ page }) => {
     await page.goto('/?mode=wallpaper');
     const wallpaperLabel = await page.evaluate(() => {
@@ -193,6 +275,42 @@ test('wallpaper dimensions are device-based and banner dimensions stay fixed', a
 
     await page.getByRole('tab', { name: 'YouTube Banner' }).click();
     await expect(page.locator('#canvasDimensions')).toHaveText('2560 × 1440 px');
+});
+
+test('portrait wallpaper canvas fits the preview height without changing its aspect ratio', async ({ page }) => {
+    for (const viewport of [{ width: 1280, height: 900 }, { width: 390, height: 844 }]) {
+        await page.setViewportSize(viewport);
+        await page.goto('/?mode=wallpaper');
+        await page.locator('#textSize').evaluate((slider) => {
+            slider.value = slider.max;
+            slider.dispatchEvent(new Event('input', { bubbles: true }));
+        });
+        await page.locator('#wallpaperTargetDevice').selectOption('iphone-17');
+        const fit = await page.evaluate(() => {
+            const canvas = document.querySelector('#screenshotContainer').getBoundingClientRect();
+            const title = document.querySelector('#textBehind');
+            const range = document.createRange();
+            range.selectNodeContents(title);
+            const titleBounds = range.getBoundingClientRect();
+            return {
+                width: canvas.width,
+                height: canvas.height,
+                aspectRatio: canvas.width / canvas.height,
+                viewportAspectRatio: 1206 / 2622,
+                heightLimit: Math.min(window.innerHeight * 0.68, 640),
+                titleFits: titleBounds.left >= canvas.left && titleBounds.right <= canvas.right,
+                titleFontSize: Number.parseFloat(getComputedStyle(title).fontSize),
+                pageWidth: document.documentElement.scrollWidth,
+                viewportWidth: document.documentElement.clientWidth
+            };
+        });
+        expect(fit.width).toBeGreaterThan(0);
+        expect(Math.abs(fit.aspectRatio - fit.viewportAspectRatio)).toBeLessThan(0.01);
+        expect(fit.height).toBeLessThanOrEqual(fit.heightLimit + 1);
+        expect(fit.titleFits).toBe(true);
+        expect(fit.titleFontSize).toBeLessThan(200);
+        expect(fit.pageWidth).toBeLessThanOrEqual(fit.viewportWidth);
+    }
 });
 
 test('YouTube safe-area guide scales from official dimensions on desktop and tablet previews', async ({ page }) => {
@@ -258,6 +376,10 @@ test('wallpaper destination persists, loads old projects safely, and labels expo
     expect(project.state.wallpaperUse).toBe('lock-screen');
 
     delete project.state.wallpaperUse;
+    delete project.state.wallpaperTargetDevice;
+    delete project.state.wallpaperOrientation;
+    delete project.state.wallpaperCustomWidth;
+    delete project.state.wallpaperCustomHeight;
     await page.locator('#projectFileInput').setInputFiles({
         name: 'legacy-textbi-project.json',
         mimeType: 'application/json',
@@ -276,6 +398,360 @@ test('wallpaper destination persists, loads old projects safely, and labels expo
         page.locator('#finalDownloadBtn').click()
     ]);
     expect(imageDownload.suggestedFilename()).toContain('lock-screen');
+});
+
+test('wallpaper device and custom sizes export exact pixels and show preview-only frames', async ({ page }) => {
+    const runtimeErrors = [];
+    const imagePixelDigest = async (selector) => page.locator(selector).evaluate(async (image) => {
+        const bitmap = await createImageBitmap(await fetch(image.src).then((response) => response.blob()));
+        const canvas = document.createElement('canvas');
+        canvas.width = bitmap.width;
+        canvas.height = bitmap.height;
+        const context = canvas.getContext('2d');
+        context.drawImage(bitmap, 0, 0);
+        const pixels = context.getImageData(0, 0, bitmap.width, bitmap.height).data;
+        const digest = await crypto.subtle.digest('SHA-256', pixels);
+        return {
+            width: bitmap.width,
+            height: bitmap.height,
+            digest: Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, '0')).join('')
+        };
+    });
+    page.on('pageerror', (error) => runtimeErrors.push(error.message));
+    await page.goto('/?mode=wallpaper');
+    await page.locator('#wallpaperTargetDevice').selectOption('iphone-17');
+    await expect(page.locator('#canvasDimensions')).toHaveText('1,206 × 2,622 px · iPhone 17 · portrait');
+    await page.locator('#wallpaperOrientation').selectOption('landscape');
+    await expect(page.locator('#canvasDimensions')).toHaveText('2,622 × 1,206 px · iPhone 17 · landscape');
+    const [deviceProjectDownload] = await Promise.all([
+        page.waitForEvent('download'),
+        page.getByRole('button', { name: 'Save project as JSON' }).click()
+    ]);
+    const deviceProject = JSON.parse(fs.readFileSync(await deviceProjectDownload.path(), 'utf8'));
+    expect(deviceProject.state).toMatchObject({
+        wallpaperTargetDevice: 'iphone-17',
+        wallpaperOrientation: 'landscape',
+        wallpaperWidth: 2622,
+        wallpaperHeight: 1206
+    });
+    await page.locator('#projectFileInput').setInputFiles({
+        name: 'device-wallpaper-project.json',
+        mimeType: 'application/json',
+        buffer: Buffer.from(JSON.stringify(deviceProject))
+    });
+    await expect(page.locator('#wallpaperTargetDevice')).toHaveValue('iphone-17');
+    await expect(page.locator('#wallpaperOrientation')).toHaveValue('landscape');
+    await expect(page.locator('#canvasDimensions')).toHaveText('2,622 × 1,206 px · iPhone 17 · landscape');
+
+    await page.locator('#downloadBtn').click();
+    await expect(page.locator('#exportDescription')).toContainText('PNG · 2,622 × 1,206 px');
+    await expect(page.locator('#wallpaperMockupPanel')).toBeVisible();
+    await expect(page.locator('#wallpaperDevicePreview')).toHaveAttribute('data-frame', 'phone');
+    await expect(page.locator('#rotateDevicePreviewBtn')).toBeVisible();
+    await expect(page.locator('#wallpaperDevicePreview')).toHaveAttribute('data-orientation', 'landscape');
+    const imageBeforeDeviceRotation = await imagePixelDigest('#wallpaperMockupImage');
+    await page.getByRole('button', { name: 'Rotate device preview to portrait' }).click();
+    await expect(page.locator('#wallpaperDevicePreview')).toHaveAttribute('data-orientation', 'portrait');
+    const portraitDeviceBounds = await page.locator('#wallpaperDevicePreview').boundingBox();
+    expect(portraitDeviceBounds.height).toBeGreaterThan(portraitDeviceBounds.width);
+    expect(await imagePixelDigest('#wallpaperMockupImage')).toEqual(imageBeforeDeviceRotation);
+    await page.getByRole('button', { name: 'Rotate device preview to landscape' }).click();
+    const landscapeDeviceBounds = await page.locator('#wallpaperDevicePreview').boundingBox();
+    expect(landscapeDeviceBounds.width).toBeGreaterThan(landscapeDeviceBounds.height);
+    await expect(page.locator('#wallpaperHomePreview')).toBeVisible();
+    const wallpaperPreviewTime = await page.evaluate(() =>
+        new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' }).format(new Date())
+    );
+    await expect(page.locator('#wallpaperHomeStatusTime')).toHaveText(wallpaperPreviewTime);
+    await expect(page.locator('.wallpaper-home-app')).toHaveCount(12);
+    await expect(page.locator('#exportPreviewNote')).toContainText('not included in the download');
+    await page.locator('#wallpaperPreviewFrame').selectOption('tablet');
+    await expect(page.locator('#wallpaperDevicePreview')).toHaveAttribute('data-frame', 'tablet');
+    await expect(page.locator('#rotateDevicePreviewBtn')).toBeVisible();
+    await page.getByRole('button', { name: 'Rotate device preview to portrait' }).click();
+    const portraitTabletBounds = await page.locator('#wallpaperDevicePreview').boundingBox();
+    expect(portraitTabletBounds.height).toBeGreaterThan(portraitTabletBounds.width);
+    await page.getByRole('button', { name: 'Rotate device preview to landscape' }).click();
+    await page.locator('#wallpaperPreviewFrame').selectOption('desktop');
+    await expect(page.locator('#wallpaperDesktopPreview')).toBeVisible();
+    await expect(page.locator('#rotateDevicePreviewBtn')).toBeHidden();
+    const desktopPreviewTime = await page.evaluate(() =>
+        new Intl.DateTimeFormat(undefined, { weekday: 'short', hour: 'numeric', minute: '2-digit' }).format(new Date())
+    );
+    await expect(page.locator('#wallpaperDesktopClock')).toHaveText(desktopPreviewTime);
+    await expect(page.locator('#wallpaperHomePreview')).toBeHidden();
+    await expect(page.locator('.wallpaper-desktop-icon')).toHaveCount(3);
+    await expect(page.locator('.wallpaper-desktop-app')).toHaveCount(6);
+    await expect(page.locator('.wallpaper-desktop-dock')).toBeVisible();
+    await page.locator('#wallpaperPreviewFrame').selectOption('image');
+    await expect(page.locator('#rotateDevicePreviewBtn')).toBeHidden();
+    await expect(page.locator('#wallpaperDesktopPreview')).toBeHidden();
+    await expect(page.locator('#wallpaperMockupPanel')).toBeHidden();
+    await expect(page.locator('#exportPreview')).toBeVisible();
+    const deviceExport = await imagePixelDigest('#exportPreview');
+    expect(deviceExport).toMatchObject({ width: 2622, height: 1206 });
+
+    await page.locator('#cancelExportBtn').click();
+    await page.locator('#wallpaperUse').selectOption('lock-screen');
+    await page.locator('#downloadBtn').click();
+    await expect(page.locator('#exportOverlay')).toHaveClass(/active/);
+    await page.locator('#wallpaperPreviewFrame').selectOption('auto');
+    await expect(page.locator('#wallpaperLockPreview')).toBeVisible();
+    await expect(page.locator('#wallpaperHomePreview')).toBeHidden();
+    const lockPreview = await page.evaluate(() => ({
+        time: new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' }).format(new Date()),
+        date: new Intl.DateTimeFormat(undefined, { weekday: 'long', month: 'long', day: 'numeric' }).format(new Date())
+    }));
+    await expect(page.locator('#wallpaperLockClock')).toHaveText(lockPreview.time);
+    await expect(page.locator('#wallpaperLockDate')).toHaveText(lockPreview.date);
+    const lockScreenExport = await imagePixelDigest('#wallpaperMockupImage');
+    expect(lockScreenExport).toEqual(deviceExport);
+    await page.locator('#cancelExportBtn').click();
+
+    await page.locator('#wallpaperTargetDevice').selectOption('custom');
+    await page.locator('#wallpaperCustomWidth').fill('800');
+    await page.locator('#wallpaperCustomHeight').fill('1280');
+    await page.locator('#wallpaperCustomHeight').press('Tab');
+    await expect(page.locator('#canvasDimensions')).toHaveText('800 × 1,280 px · Custom');
+
+    const [projectDownload] = await Promise.all([
+        page.waitForEvent('download'),
+        page.getByRole('button', { name: 'Save project as JSON' }).click()
+    ]);
+    const project = JSON.parse(fs.readFileSync(await projectDownload.path(), 'utf8'));
+    expect(project.state).toMatchObject({
+        wallpaperTargetDevice: 'custom',
+        wallpaperCustomWidth: '800',
+        wallpaperCustomHeight: '1280',
+        wallpaperWidth: 800,
+        wallpaperHeight: 1280
+    });
+
+    await page.locator('#downloadBtn').click();
+    await expect(page.locator('#exportDescription')).toContainText('PNG · 800 × 1,280 px');
+    await page.locator('#wallpaperPreviewFrame').selectOption('image');
+    const customExport = await page.locator('#exportPreview').evaluate(async (image) => {
+        const bitmap = await createImageBitmap(await fetch(image.src).then((response) => response.blob()));
+        return { width: bitmap.width, height: bitmap.height };
+    });
+    expect(customExport).toEqual({ width: 800, height: 1280 });
+    expect(runtimeErrors).toEqual([]);
+});
+
+test('logo and YouTube export mockups switch layout without changing the artwork', async ({ page }) => {
+    const runtimeErrors = [];
+    page.on('pageerror', (error) => runtimeErrors.push(error.message));
+    await page.goto('/?mode=logo');
+    await page.locator('#downloadBtn').click();
+    await expect(page.locator('#logoMockupPanel')).toBeVisible();
+    await expect(page.locator('#exportPreview')).toBeHidden();
+    await expect(page.locator('#logoPreviewFrame')).toHaveAttribute('data-shape', 'square');
+    await page.locator('#logoPreviewShape').selectOption('circle');
+    await expect(page.locator('#logoPreviewFrame')).toHaveAttribute('data-shape', 'circle');
+    await expect(page.locator('#logoCircleOutline')).toBeVisible();
+    await expect(page.locator('#logoSquareOutline')).toBeHidden();
+    const logoExport = await page.locator('#logoMockupImage').evaluate(async (image) => {
+        const bitmap = await createImageBitmap(await fetch(image.src).then((response) => response.blob()));
+        return { width: bitmap.width, height: bitmap.height };
+    });
+    expect(logoExport).toEqual({ width: 1024, height: 1024 });
+
+    await page.locator('#cancelExportBtn').click();
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/?mode=banner');
+    await page.locator('#downloadBtn').click();
+    await expect(page.locator('#youtubeMockupPanel')).toBeVisible();
+    await expect(page.locator('.youtube-mockup-avatar')).toHaveText('?');
+    const getVisibleBannerCrop = () => page.locator('#youtubeMockupImage').evaluate((image) => {
+        const banner = image.parentElement.getBoundingClientRect();
+        const imageBounds = image.getBoundingClientRect();
+        const scaleX = imageBounds.width / 2560;
+        const scaleY = imageBounds.height / 1440;
+        return {
+            width: banner.width / scaleX,
+            height: banner.height / scaleY,
+            left: (banner.left - imageBounds.left) / scaleX,
+            top: (banner.top - imageBounds.top) / scaleY
+        };
+    });
+    const expectCropValue = (actual, expected) => expect(Math.abs(actual - expected)).toBeLessThan(1);
+    await page.locator('#youtubePreviewSurface').selectOption('mobile');
+    await expect(page.locator('#youtubeMockup')).toHaveAttribute('data-surface', 'mobile');
+    const mobileBannerRatio = await page.locator('.youtube-mockup-banner').evaluate((banner) =>
+        banner.getBoundingClientRect().width / banner.getBoundingClientRect().height
+    );
+    expect(mobileBannerRatio).toBeCloseTo(1543.75 / 422.5, 2);
+    const mobileCrop = await getVisibleBannerCrop();
+    expectCropValue(mobileCrop.width, 1543.75);
+    expectCropValue(mobileCrop.height, 422.5);
+    expectCropValue(mobileCrop.left, 508.125);
+    expectCropValue(mobileCrop.top, 508.75);
+    await expect(page.locator('#exportPreviewNote')).toContainText('1,543.75 × 422.5 px');
+    const mobilePreviewBounds = await page.evaluate(() => {
+        const popup = document.querySelector('.export-popup').getBoundingClientRect();
+        const stage = document.querySelector('#exportPreviewStage').getBoundingClientRect();
+        const channel = document.querySelector('#youtubeMockup').getBoundingClientRect();
+        return {
+            viewportWidth: document.documentElement.clientWidth,
+            pageWidth: document.documentElement.scrollWidth,
+            popupLeft: popup.left,
+            popupRight: popup.right,
+            stageLeft: stage.left,
+            stageRight: stage.right,
+            channelLeft: channel.left,
+            channelRight: channel.right
+        };
+    });
+    expect(mobilePreviewBounds.pageWidth).toBeLessThanOrEqual(mobilePreviewBounds.viewportWidth);
+    expect(mobilePreviewBounds.popupLeft).toBeGreaterThanOrEqual(0);
+    expect(mobilePreviewBounds.popupRight).toBeLessThanOrEqual(mobilePreviewBounds.viewportWidth);
+    expect(mobilePreviewBounds.channelLeft).toBeGreaterThanOrEqual(mobilePreviewBounds.stageLeft);
+    expect(mobilePreviewBounds.channelRight).toBeLessThanOrEqual(mobilePreviewBounds.stageRight);
+    await page.locator('#youtubePreviewSurface').selectOption('tablet');
+    await expect(page.locator('#youtubeMockup')).toHaveAttribute('data-surface', 'tablet');
+    const tabletBannerRatio = await page.locator('.youtube-mockup-banner').evaluate((banner) =>
+        banner.getBoundingClientRect().width / banner.getBoundingClientRect().height
+    );
+    expect(tabletBannerRatio).toBeCloseTo(1855 / 422.5, 2);
+    const tabletCrop = await getVisibleBannerCrop();
+    expectCropValue(tabletCrop.width, 1855);
+    expectCropValue(tabletCrop.height, 422.5);
+    expectCropValue(tabletCrop.left, 352.5);
+    await page.locator('#youtubePreviewSurface').selectOption('desktop');
+    const desktopBannerRatio = await page.locator('.youtube-mockup-banner').evaluate((banner) =>
+        banner.getBoundingClientRect().width / banner.getBoundingClientRect().height
+    );
+    expect(desktopBannerRatio).toBeCloseTo(2560 / 422.5, 2);
+    const desktopCrop = await getVisibleBannerCrop();
+    expectCropValue(desktopCrop.width, 2560);
+    expectCropValue(desktopCrop.height, 422.5);
+    expectCropValue(desktopCrop.left, 0);
+    expectCropValue(desktopCrop.top, 508.75);
+    await page.locator('#youtubePreviewSurface').selectOption('tv');
+    await expect(page.locator('#youtubeMockup')).toHaveAttribute('data-surface', 'tv');
+    const tvBannerRatio = await page.locator('.youtube-mockup-banner').evaluate((banner) =>
+        banner.getBoundingClientRect().width / banner.getBoundingClientRect().height
+    );
+    expect(tvBannerRatio).toBeCloseTo(16 / 9, 1);
+    const tvCrop = await getVisibleBannerCrop();
+    expectCropValue(tvCrop.width, 2560);
+    expectCropValue(tvCrop.height, 1440);
+    expectCropValue(tvCrop.left, 0);
+    expectCropValue(tvCrop.top, 0);
+    for (const viewport of [
+        { width: 320, height: 720 },
+        { width: 768, height: 1024 },
+        { width: 1280, height: 900 }
+    ]) {
+        await page.setViewportSize(viewport);
+        await page.locator('#youtubePreviewSurface').selectOption('mobile');
+        const resizedCrop = await getVisibleBannerCrop();
+        expectCropValue(resizedCrop.width, 1543.75);
+        expectCropValue(resizedCrop.height, 422.5);
+        expectCropValue(resizedCrop.left, 508.125);
+        expectCropValue(resizedCrop.top, 508.75);
+        const responsiveWidth = await page.evaluate(() => ({
+            page: document.documentElement.scrollWidth,
+            viewport: window.innerWidth
+        }));
+        expect(responsiveWidth.page).toBeLessThanOrEqual(responsiveWidth.viewport);
+    }
+    await page.locator('#youtubePreviewLayout').selectOption('image');
+    await expect(page.locator('#youtubeMockupPanel')).toBeHidden();
+    await expect(page.locator('#exportPreview')).toBeVisible();
+    const bannerExport = await page.locator('#exportPreview').evaluate(async (image) => {
+        const bitmap = await createImageBitmap(await fetch(image.src).then((response) => response.blob()));
+        return { width: bitmap.width, height: bitmap.height };
+    });
+    expect(bannerExport).toEqual({ width: 2560, height: 1440 });
+    expect(runtimeErrors).toEqual([]);
+});
+
+test('phone and tablet export sharing and rotation controls remain usable without overflow', async ({ page }) => {
+    for (const viewport of [
+        { width: 320, height: 720 },
+        { width: 390, height: 844 },
+        { width: 768, height: 1024 }
+    ]) {
+        await page.setViewportSize(viewport);
+        await page.goto('/?mode=wallpaper');
+        await page.locator('#wallpaperTargetDevice').selectOption('iphone-17');
+        const editorWidth = await page.evaluate(() => ({
+            pageWidth: document.documentElement.scrollWidth,
+            viewportWidth: window.innerWidth,
+            workspaceWidth: document.querySelector('.workspace-grid').getBoundingClientRect().width,
+            controlsWidth: document.querySelector('.controls').getBoundingClientRect().width
+        }));
+        expect(editorWidth.pageWidth).toBeLessThanOrEqual(editorWidth.viewportWidth);
+        expect(editorWidth.workspaceWidth).toBeLessThanOrEqual(editorWidth.viewportWidth);
+        expect(editorWidth.controlsWidth).toBeLessThanOrEqual(editorWidth.viewportWidth);
+        await page.locator('#downloadBtn').click();
+        await page.getByRole('button', { name: 'Share', exact: true }).click();
+
+        const responsiveMetrics = await page.evaluate(() => {
+            const popup = document.querySelector('.export-popup').getBoundingClientRect();
+            const controls = document.querySelector('#wallpaperExportControls').getBoundingClientRect();
+            const rotate = document.querySelector('#rotateDevicePreviewBtn').getBoundingClientRect();
+            const caption = document.querySelector('#shareCaptionInput');
+            const panel = document.querySelector('#shareLinksPanel').getBoundingClientRect();
+            const icons = Array.from(document.querySelectorAll('.share-platform')).map((icon) => {
+                const bounds = icon.getBoundingClientRect();
+                return { width: bounds.width, height: bounds.height, right: bounds.right };
+            });
+            return {
+                pageWidth: document.documentElement.scrollWidth,
+                viewportWidth: window.innerWidth,
+                viewportHeight: window.innerHeight,
+                popup: { left: popup.left, right: popup.right, height: popup.height },
+                controls: { right: controls.right },
+                rotate: { width: rotate.width, height: rotate.height, right: rotate.right },
+                captionWidth: caption.getBoundingClientRect().width,
+                captionFontSize: getComputedStyle(caption).fontSize,
+                panel: { left: panel.left, right: panel.right },
+                icons
+            };
+        });
+        expect(responsiveMetrics.pageWidth).toBeLessThanOrEqual(responsiveMetrics.viewportWidth);
+        expect(responsiveMetrics.popup.left).toBeGreaterThanOrEqual(0);
+        expect(responsiveMetrics.popup.right).toBeLessThanOrEqual(responsiveMetrics.viewportWidth);
+        expect(responsiveMetrics.popup.height).toBeLessThanOrEqual(responsiveMetrics.viewportHeight);
+        expect(responsiveMetrics.rotate.width).toBeGreaterThanOrEqual(44);
+        expect(responsiveMetrics.rotate.height).toBeGreaterThanOrEqual(44);
+        expect(responsiveMetrics.rotate.right).toBeLessThanOrEqual(responsiveMetrics.controls.right);
+        expect(responsiveMetrics.captionWidth).toBeLessThanOrEqual(responsiveMetrics.panel.right - responsiveMetrics.panel.left);
+        expect(responsiveMetrics.captionFontSize).toBe('16px');
+        expect(responsiveMetrics.icons).toHaveLength(7);
+        for (const icon of responsiveMetrics.icons) {
+            expect(icon.width).toBeGreaterThanOrEqual(44);
+            expect(icon.height).toBeGreaterThanOrEqual(44);
+            expect(icon.right).toBeLessThanOrEqual(responsiveMetrics.panel.right);
+        }
+
+        await page.locator('#shareCaptionInput').fill('Made this on my phone. What do you think?');
+        await expect(page.locator('#shareMessagePreview')).toContainText('Made this on my phone.');
+        await page.getByRole('button', { name: 'Rotate device preview to landscape' }).click();
+        await expect(page.locator('#wallpaperDevicePreview')).toHaveAttribute('data-orientation', 'landscape');
+        expect(await page.locator('#wallpaperDevicePreview').evaluate((device) =>
+            device.getBoundingClientRect().width > device.getBoundingClientRect().height
+        )).toBe(true);
+        await expect(page.locator('#rotateDevicePreviewBtn')).toBeVisible();
+        await expect(page.locator('#shareLinksPanel')).toBeVisible();
+        await page.locator('#cancelExportBtn').click();
+
+        await page.locator('#wallpaperTargetDevice').selectOption('ipad-pro-11');
+        await page.locator('#downloadBtn').click();
+        await expect(page.locator('#wallpaperDevicePreview')).toHaveAttribute('data-frame', 'tablet');
+        await expect(page.locator('#rotateDevicePreviewBtn')).toBeVisible();
+        await page.getByRole('button', { name: 'Rotate device preview to landscape' }).click();
+        const tabletBounds = await page.evaluate(() => {
+            const stage = document.querySelector('#exportPreviewStage').getBoundingClientRect();
+            const device = document.querySelector('#wallpaperDevicePreview').getBoundingClientRect();
+            return { stageLeft: stage.left, stageRight: stage.right, deviceLeft: device.left, deviceRight: device.right };
+        });
+        expect(tabletBounds.deviceLeft).toBeGreaterThanOrEqual(tabletBounds.stageLeft);
+        expect(tabletBounds.deviceRight).toBeLessThanOrEqual(tabletBounds.stageRight);
+        await page.locator('#cancelExportBtn').click();
+    }
 });
 
 test('full-size banner PNG export stays within the 15 second smoke threshold', async ({ page }) => {
