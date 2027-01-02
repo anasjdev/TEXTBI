@@ -217,6 +217,29 @@ test('YouTube safe-area guide scales from official dimensions on desktop and tab
     }
 });
 
+test('YouTube safe-area checkbox hides, restores, and persists the guide', async ({ page }) => {
+    await page.goto('/?mode=banner');
+    const toggle = page.getByRole('checkbox', { name: 'Show YouTube safe-area guide' });
+    const guide = page.locator('#safeAreaGuide');
+    await expect(toggle).toBeChecked();
+    await expect(guide).toBeVisible();
+
+    await toggle.uncheck();
+    await expect(guide).toBeHidden();
+    await page.getByRole('tab', { name: 'Logo' }).click();
+    await expect(guide).toBeHidden();
+    await page.getByRole('tab', { name: 'YouTube Banner' }).click();
+    await expect(guide).toBeHidden();
+
+    await page.waitForTimeout(1000);
+    await page.reload();
+    await expect(toggle).not.toBeChecked();
+    await expect(guide).toBeHidden();
+
+    await toggle.check();
+    await expect(guide).toBeVisible();
+});
+
 test('wallpaper destination persists, loads old projects safely, and labels exports', async ({ page }) => {
     await page.goto('/?mode=wallpaper');
     const initialDimensions = await page.locator('#canvasDimensions').textContent();
