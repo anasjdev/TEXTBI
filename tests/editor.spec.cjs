@@ -990,6 +990,14 @@ test('logo and YouTube export mockups switch layout without changing the artwork
         }));
         expect(responsiveWidth.page).toBeLessThanOrEqual(responsiveWidth.viewport);
     }
+    const surfaceWidths = {};
+    for (const surface of ['desktop', 'tablet', 'mobile', 'tv']) {
+        await page.locator('#youtubePreviewSurface').selectOption(surface);
+        surfaceWidths[surface] = await page.locator('#youtubeMockup').evaluate((mockup) =>
+            Math.round(mockup.getBoundingClientRect().width)
+        );
+    }
+    expect(surfaceWidths).toEqual({ desktop: 760, tablet: 680, mobile: 430, tv: 820 });
     await page.locator('#youtubePreviewLayout').selectOption('image');
     await expect(page.locator('#youtubeMockupPanel')).toBeHidden();
     await expect(page.locator('#exportPreview')).toBeVisible();
