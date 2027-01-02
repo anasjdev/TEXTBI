@@ -25,7 +25,7 @@ Free wallpaper, YouTube banner, and text logo maker. Design device artwork onlin
 - **Favorite styles:** Star presets and get one-click shortcuts on the next visit. Favorites stay in this browser and are separate from project files.
 - **Mobile editing:** Use the sticky, two-column project toolbar and touch-friendly image controls on narrow screens.
 - **Private local editing:** Uploaded files are processed in the browser and are not sent to a TextBI server.
-- **PNG and JPEG export:** Review the pixel dimensions and file size before downloading. Wallpaper exports include phone/tablet/desktop mockups, logos include square/circular previews, and YouTube banners model centered desktop, tablet, mobile-safe-area, and full-TV crops. The channel-page chrome is illustrative; verify YouTube's upload preview before publishing. Mockups never alter the downloaded artwork. The share composer has editable, friendly captions and recognizable social icons. It sends the exported image through the device share sheet when supported; fallback links open social composers with the editor URL, though some platforms do not accept a prefilled caption. Attach the downloaded image yourself. Transparent logo backgrounds are preserved in PNG; JPEG uses a white background instead.
+- **PNG and JPEG export:** Review the pixel dimensions and file size before downloading. Wallpaper exports include phone/tablet/desktop mockups, logos include square/circular previews, and YouTube banners model centered desktop, tablet, mobile-safe-area, and full-TV crops. The channel-page chrome is illustrative; verify YouTube's upload preview before publishing. Mockups never alter the downloaded artwork. The share composer has editable, friendly captions and recognizable social icons. It sends the exported image through the device share sheet when supported; fallback links open social composers with the editor URL, though some platforms do not accept a prefilled caption. Email opens the device's default mail app, and the copy button provides a fallback if no mail app is configured. Attach the downloaded image yourself. Transparent logo backgrounds are preserved in PNG; JPEG uses a white background instead.
 - **Design showcase:** Browse and download 60 real editor exports across wallpaper, logo, and YouTube banner canvases, and filter samples by format or effect.
 
 ## Use TextBI
@@ -44,7 +44,7 @@ npx playwright install chromium
 npm test
 ```
 
-The suite checks favorite persistence and keyboard activation, PNG/JPEG dimensions and transparency, banner export performance, responsive overflow, page metadata, internal links, and local example images. GitHub Actions runs the same tests on pushes and pull requests.
+The suite checks favorite persistence and keyboard activation, export dismissal and sharing, PNG/JPEG dimensions and transparency, banner export performance, responsive overflow, page metadata and canonical URLs, robots.txt and sitemap routes, structured data, internal links, and local example images. GitHub Actions runs the same tests on pushes and pull requests.
 
 The 60-file design showcase was exported through the actual editor. Some examples use the editor's sample images; others use bundled Unsplash photos matched to the design subject. To regenerate it after changing editor rendering or sample definitions, install Playwright Chromium as above and run `npm run showcase:generate`; the command writes compressed image exports and `assets/showcase/samples.json`.
 

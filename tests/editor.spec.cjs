@@ -36,6 +36,64 @@ test('canvas zoom and layer visibility and lock controls work', async ({ page })
     await page.getByRole('button', { name: 'Unlock Title' }).click();
 });
 
+test('text typography, effects, layer actions, and undo/redo work together', async ({ page }) => {
+    await page.goto('/?mode=logo');
+    await page.locator('#textInput').fill('ORBIT');
+    await page.locator('#applyText').click();
+    expect(await page.locator('#textBehind').evaluate((node) => node.textContent.replace(/\s/g, ''))).toBe('ORBIT');
+
+    await page.locator('#fontFamily').selectOption('Georgia, serif');
+    expect(await page.locator('#textBehind').evaluate((node) => node.style.fontFamily)).toBe('Georgia, serif');
+    await page.locator('#textSize').evaluate((input) => {
+        input.value = '148';
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    await expect(page.locator('#textBehind')).toHaveCSS('font-size', '148px');
+    await page.locator('#layerFillMode').selectOption('gradient');
+    await page.locator('#layerFillColor').evaluate((input) => {
+        input.value = '#ff0000';
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    await page.locator('#layerGradientEnd').evaluate((input) => {
+        input.value = '#0000ff';
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    await expect(page.locator('#textPart1')).toHaveClass(/layer-fill-gradient/);
+    expect(await page.locator('#textPart1').evaluate((part) => part.style.backgroundImage)).toContain('linear-gradient');
+
+    await page.locator('#layerStrokeWidth').evaluate((input) => {
+        input.value = '4';
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    expect(await page.locator('#textBehind').evaluate((node) => node.style.webkitTextStrokeWidth)).toBe('4px');
+    await page.locator('#layerShadowToggle').uncheck();
+    await expect(page.locator('#textBehind')).toHaveCSS('text-shadow', 'none');
+    await page.locator('#layerShadowToggle').check();
+    await expect(page.locator('#textBehind')).not.toHaveCSS('text-shadow', 'none');
+    await page.locator('#backgroundMode').selectOption('gradient');
+    await expect(page.locator('#backgroundGradientColorControl')).toBeVisible();
+
+    await page.getByRole('button', { name: 'Add text layer' }).click();
+    await page.locator('#textInput').fill('Accent');
+    await page.locator('#applyText').click();
+    await page.getByRole('button', { name: 'Duplicate selected layer' }).click();
+    const layerNamesBeforeReorder = await page.locator('.layer-list-item .layer-select').allTextContents();
+    expect(layerNamesBeforeReorder.length).toBe(4);
+    expect(layerNamesBeforeReorder[3]).toContain('Accent');
+    await page.getByRole('button', { name: 'Move layer backward' }).click();
+    const layerNamesAfterReorder = await page.locator('.layer-list-item .layer-select').allTextContents();
+    expect(layerNamesAfterReorder[2]).toContain('Text copy — Accent');
+
+    await page.getByRole('button', { name: 'Delete selected layer' }).click();
+    await expect(page.locator('.layer-list-item')).toHaveCount(3);
+    await page.getByRole('button', { name: 'Undo' }).click();
+    await expect(page.locator('.layer-list-item')).toHaveCount(4);
+    await expect(page.getByRole('button', { name: 'Redo' })).toBeEnabled();
+    await page.getByRole('button', { name: 'Redo' }).click();
+    await expect(page.locator('#editorStatus')).toHaveText('Redid the change.');
+    await expect(page.locator('.layer-list-item')).toHaveCount(3);
+});
+
 test('canvas zoom stays inside its scroll area and saved designs reopen from the library', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
     await page.goto('/');
@@ -198,7 +256,10 @@ test('social fallback links promote TextBI without implying the local design is 
     await expect(page.locator('#shareLinksPanel')).toBeVisible();
     await expect(page.locator('#shareCaptionInput')).toHaveValue('Check out this design I made with TextBI! What do you think?');
     await expect(page.locator('#shareLinksPanel')).toContainText('They cannot attach this locally saved image');
-    await expect(page.locator('#shareXLink i')).toHaveClass(/fa-x-twitter/);
+    await expect(page.locator('#shareXLink .share-x-mark')).toHaveText('X');
+    await expect(page.locator('#shareXLink .share-x-mark')).toBeVisible();
+    await expect(page.locator('#shareXLink .share-x-mark').evaluate((mark) => getComputedStyle(mark).color))
+        .resolves.toBe('rgb(255, 255, 255)');
     await expect(page.locator('#shareFacebookLink i')).toHaveClass(/fa-facebook-f/);
     await expect(page.locator('#shareXLink')).toHaveAttribute('aria-label', 'Share on X');
 
@@ -211,12 +272,73 @@ test('social fallback links promote TextBI without implying the local design is 
     await expect(page.locator('#shareFacebookLink')).toHaveAttribute('target', '_blank');
     await expect(page.locator('#shareFacebookLink')).toHaveAttribute('rel', 'noopener noreferrer');
     await expect(page.locator('.share-platform')).toHaveCount(7);
+    const emailLink = page.locator('#shareEmailLink');
+    const emailUrl = new URL(await emailLink.getAttribute('href'));
+    expect(emailUrl.protocol).toBe('mailto:');
+    expect(emailUrl.searchParams.get('subject')).toBe('A design I made with TextBI');
+    expect(emailUrl.searchParams.get('body')).toContain('Look what I made! Let me know what you think.');
+    expect(emailUrl.searchParams.get('body')).toContain('https://anasjdev.github.io/TEXTBI/?mode=logo');
+    await expect(emailLink).toHaveAttribute('target', '_blank');
+    await expect(emailLink).toHaveAttribute('rel', 'noopener noreferrer');
+    await expect(page.locator('#shareLinksPanel')).toContainText('if none is configured, copy the caption');
+    await emailLink.evaluate((link) => link.addEventListener('click', (event) => {
+        event.preventDefault();
+        window.__emailShareClick = link.href;
+    }, { once: true }));
+    await emailLink.click();
+    expect(await page.evaluate(() => window.__emailShareClick)).toBe(emailUrl.href);
 
     await page.getByRole('button', { name: 'Copy caption and TextBI link' }).click();
     await expect(page.locator('#shareFeedback')).toHaveText('Message and TextBI link copied.');
     const copiedText = await page.evaluate(() => window.__copiedShareText);
     expect(copiedText).toContain('Look what I made! Let me know what you think.');
     expect(copiedText).toContain('https://anasjdev.github.io/TEXTBI/?mode=logo');
+});
+
+test('export modal only dismisses after a complete backdrop tap or its close button', async ({ page }) => {
+    for (const viewport of [
+        { width: 1280, height: 900 },
+        { width: 390, height: 844 }
+    ]) {
+        await page.setViewportSize(viewport);
+        await page.goto('/');
+        await page.getByRole('button', { name: 'Export Image', exact: true }).click();
+        await expect(page.locator('#exportOverlay')).toHaveClass(/active/);
+
+        const popup = await page.locator('.export-popup').boundingBox();
+        await page.mouse.move(popup.x + popup.width / 2, popup.y + popup.height / 2);
+        await page.mouse.down();
+        await page.mouse.move(4, 4);
+        await page.mouse.up();
+        await expect(page.locator('#exportOverlay')).toHaveClass(/active/);
+
+        if (viewport.width < 500) {
+            await page.evaluate(() => {
+                const popup = document.querySelector('.export-popup');
+                const overlay = document.querySelector('#exportOverlay');
+                const bounds = popup.getBoundingClientRect();
+                const pointer = { pointerId: 7, pointerType: 'touch', button: 0, bubbles: true };
+                popup.dispatchEvent(new PointerEvent('pointerdown', {
+                    ...pointer,
+                    clientX: bounds.left + bounds.width / 2,
+                    clientY: bounds.top + bounds.height / 2
+                }));
+                overlay.dispatchEvent(new PointerEvent('pointerup', {
+                    ...pointer,
+                    clientX: 4,
+                    clientY: 4
+                }));
+            });
+            await expect(page.locator('#exportOverlay')).toHaveClass(/active/);
+        }
+
+        await page.mouse.click(4, 4);
+        await expect(page.locator('#exportOverlay')).not.toHaveClass(/active/);
+
+        await page.getByRole('button', { name: 'Export Image', exact: true }).click();
+        await page.getByRole('button', { name: /Cancel/ }).click();
+        await expect(page.locator('#exportOverlay')).not.toHaveClass(/active/);
+    }
 });
 
 test('native share sends the generated image file, not the preview mockup', async ({ page }) => {
@@ -275,6 +397,48 @@ test('wallpaper dimensions are device-based and banner dimensions stay fixed', a
 
     await page.getByRole('tab', { name: 'YouTube Banner' }).click();
     await expect(page.locator('#canvasDimensions')).toHaveText('2560 × 1440 px');
+});
+
+test('uploaded image framing and image-filled wallpaper export preserve full-size output', async ({ page }) => {
+    await page.goto('/?mode=wallpaper');
+    await page.locator('#wallpaperTargetDevice').selectOption('iphone-17');
+    await page.locator('#imageUpload').setInputFiles(path.join(__dirname, '..', 'assets', 'examples', 'textbi-logo-nova.png'));
+    await expect(page.locator('#editorStatus')).toContainText('Background image ready.');
+    await expect.poll(() => page.locator('#uploadedImage').evaluate((image) => image.naturalWidth)).toBeGreaterThan(0);
+
+    await page.locator('#imagePositionX').evaluate((input) => {
+        input.value = '65';
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    await page.locator('#imageZoom').evaluate((input) => {
+        input.value = '1.5';
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    await expect(page.locator('#imagePositionXValue')).toHaveText('65%');
+    await expect(page.locator('#imageZoomValue')).toHaveText('1.5×');
+    await expect(page.locator('#uploadedImage')).toHaveAttribute('src', /^blob:/);
+
+    await page.locator('#wallpaperImageTextMask').check();
+    await expect(page.locator('#wallpaperMaskBackgroundControls')).toBeVisible();
+    await page.locator('#wallpaperMaskBackgroundMode').selectOption('gradient');
+    await expect(page.locator('#wallpaperMaskGradientColorControl')).toBeVisible();
+    await page.locator('#downloadBtn').click();
+    await expect(page.locator('#exportDescription')).toContainText('PNG · 1,206 × 2,622 px');
+    await expect(page.locator('#wallpaperImageTextMask')).toBeChecked();
+
+    const exportedImage = await page.locator('#wallpaperMockupImage').evaluate(async (image) => {
+        const bitmap = await createImageBitmap(await fetch(image.src).then((response) => response.blob()));
+        return { width: bitmap.width, height: bitmap.height, src: image.src };
+    });
+    expect(exportedImage).toMatchObject({ width: 1206, height: 2622 });
+    expect(exportedImage.src).toBe(await page.locator('#exportPreview').getAttribute('src'));
+    await page.locator('#wallpaperPreviewFrame').selectOption('image');
+    await expect(page.locator('#exportPreview')).toBeVisible();
+    const exactPreviewSize = await page.locator('#exportPreview').evaluate(async (image) => {
+        const bitmap = await createImageBitmap(await fetch(image.src).then((response) => response.blob()));
+        return { width: bitmap.width, height: bitmap.height };
+    });
+    expect(exactPreviewSize).toEqual({ width: 1206, height: 2622 });
 });
 
 test('portrait wallpaper canvas fits the preview height without changing its aspect ratio', async ({ page }) => {
@@ -459,6 +623,26 @@ test('wallpaper device and custom sizes export exact pixels and show preview-onl
     const landscapeDeviceBounds = await page.locator('#wallpaperDevicePreview').boundingBox();
     expect(landscapeDeviceBounds.width).toBeGreaterThan(landscapeDeviceBounds.height);
     await expect(page.locator('#wallpaperHomePreview')).toBeVisible();
+    const landscapeHomeLayout = await page.evaluate(() => {
+        const screen = document.querySelector('.wallpaper-device-screen').getBoundingClientRect();
+        const dock = document.querySelector('.wallpaper-home-dock').getBoundingClientRect();
+        const gridApps = Array.from(document.querySelectorAll('.wallpaper-home-grid .wallpaper-home-app'));
+        const lastGridAppBottom = Math.max(...gridApps.map((app) => app.getBoundingClientRect().bottom));
+        const appNames = Array.from(document.querySelectorAll('.wallpaper-home-app'))
+            .map((app) => app.dataset.app);
+        const dockIconWidths = Array.from(document.querySelectorAll('.wallpaper-home-dock .wallpaper-home-app-icon'))
+            .map((icon) => icon.getBoundingClientRect().width);
+        return {
+            appDockGap: dock.top - lastGridAppBottom,
+            dockWidthRatio: dock.width / screen.width,
+            appNames,
+            dockIconWidths
+        };
+    });
+    expect(landscapeHomeLayout.appDockGap).toBeGreaterThanOrEqual(0);
+    expect(landscapeHomeLayout.dockWidthRatio).toBeLessThan(0.75);
+    expect(new Set(landscapeHomeLayout.appNames).size).toBe(landscapeHomeLayout.appNames.length);
+    expect(Math.max(...landscapeHomeLayout.dockIconWidths)).toBeLessThanOrEqual(17);
     const wallpaperPreviewTime = await page.evaluate(() =>
         new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' }).format(new Date())
     );
@@ -555,6 +739,17 @@ test('logo and YouTube export mockups switch layout without changing the artwork
         return { width: bitmap.width, height: bitmap.height };
     });
     expect(logoExport).toEqual({ width: 1024, height: 1024 });
+    await page.locator('#logoPreviewShape').selectOption('image');
+    await expect(page.locator('#logoMockupPanel')).toBeHidden();
+    await expect(page.locator('#exportPreview')).toBeVisible();
+    await expect(page.locator('#exportPreviewNote')).toContainText('exact 1,024 × 1,024 px exported logo');
+    const exactLogoPreview = await page.locator('#exportPreview').evaluate(async (image) => {
+        const blob = await fetch(image.src).then((response) => response.blob());
+        const bitmap = await createImageBitmap(blob);
+        return { width: bitmap.width, height: bitmap.height, type: blob.type, src: image.src };
+    });
+    expect(exactLogoPreview).toMatchObject({ width: 1024, height: 1024, type: 'image/png' });
+    expect(exactLogoPreview.src).toBe(await page.locator('#logoMockupImage').getAttribute('src'));
 
     await page.locator('#cancelExportBtn').click();
     await page.setViewportSize({ width: 390, height: 844 });
@@ -734,6 +929,15 @@ test('phone and tablet export sharing and rotation controls remain usable withou
         expect(await page.locator('#wallpaperDevicePreview').evaluate((device) =>
             device.getBoundingClientRect().width > device.getBoundingClientRect().height
         )).toBe(true);
+        const landscapeHomeLayout = await page.evaluate(() => {
+            const screen = document.querySelector('.wallpaper-device-screen').getBoundingClientRect();
+            const dock = document.querySelector('.wallpaper-home-dock').getBoundingClientRect();
+            const gridApps = Array.from(document.querySelectorAll('.wallpaper-home-grid .wallpaper-home-app'));
+            const lastGridAppBottom = Math.max(...gridApps.map((app) => app.getBoundingClientRect().bottom));
+            return { appDockGap: dock.top - lastGridAppBottom, dockWidthRatio: dock.width / screen.width };
+        });
+        expect(landscapeHomeLayout.appDockGap).toBeGreaterThanOrEqual(0);
+        expect(landscapeHomeLayout.dockWidthRatio).toBeLessThan(0.75);
         await expect(page.locator('#rotateDevicePreviewBtn')).toBeVisible();
         await expect(page.locator('#shareLinksPanel')).toBeVisible();
         await page.locator('#cancelExportBtn').click();
@@ -766,7 +970,8 @@ test('full-size banner PNG export stays within the 15 second smoke threshold', a
 });
 
 test('all published pages and local example images load', async ({ page }) => {
-    const paths = [
+    await page.setViewportSize({ width: 390, height: 844 });
+    const knownPages = [
         '/',
         '/youtube-banner-maker/',
         '/logo-maker/',
@@ -777,15 +982,53 @@ test('all published pages and local example images load', async ({ page }) => {
         '/guides/text-behind-image/',
         '/guides/wallpaper-with-text/',
         '/guides/image-filled-text/',
+        '/gaming-youtube-banner-maker/',
+        '/iphone-wallpaper-maker/',
         '/showcase/'
     ];
+    const robots = await page.request.get('/robots.txt');
+    expect(robots.ok()).toBeTruthy();
+    const robotsText = await robots.text();
+    expect(robotsText).toContain('Allow: /');
+    expect(robotsText).toContain('Sitemap: https://anasjdev.github.io/TEXTBI/sitemap.xml');
 
-    for (const route of paths) {
+    const sitemapResponse = await page.request.get('/sitemap.xml');
+    expect(sitemapResponse.ok()).toBeTruthy();
+    const sitemap = await sitemapResponse.text();
+    const sitemapPages = Array.from(sitemap.matchAll(/<loc>([^<]+)<\/loc>/g), ([, location]) => {
+        const pathname = new URL(location).pathname.replace(/^\/TEXTBI/, '') || '/';
+        return pathname;
+    }).filter((pathname) => pathname !== '/llms.txt');
+    const sitemapImages = Array.from(sitemap.matchAll(/<image:loc>([^<]+)<\/image:loc>/g), ([, location]) => location);
+    expect(sitemapPages).toEqual(expect.arrayContaining(knownPages));
+    for (const imageUrl of sitemapImages) {
+        expect((await page.request.get(new URL(imageUrl).pathname.replace(/^\/TEXTBI/, ''))).ok()).toBeTruthy();
+    }
+    expect((await page.request.get('/llms.txt')).ok()).toBeTruthy();
+
+    for (const route of new Set([...knownPages, ...sitemapPages])) {
         const response = await page.goto(route);
         expect(response && response.ok(), `${route} should load`).toBeTruthy();
+        await expect(page.locator('h1')).toHaveCount(1);
         await expect(page.locator('h1')).toBeVisible();
-        await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', /^https:/);
+        await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+            'href',
+            `https://anasjdev.github.io/TEXTBI${route === '/' ? '/' : route}`
+        );
         await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /.+/);
+        const mobileLayout = await page.evaluate(() => ({
+            viewportWidth: document.documentElement.clientWidth,
+            pageWidth: document.documentElement.scrollWidth
+        }));
+        expect(mobileLayout.pageWidth, `${route} should not overflow on mobile`).toBeLessThanOrEqual(mobileLayout.viewportWidth);
+        const openGraphTitleCount = await page.locator('meta[property="og:title"]').count();
+        const openGraphDescriptionCount = await page.locator('meta[property="og:description"]').count();
+        expect(openGraphTitleCount).toBeLessThanOrEqual(1);
+        expect(openGraphDescriptionCount).toBeLessThanOrEqual(1);
+        if (route === '/') {
+            expect(openGraphTitleCount).toBe(1);
+            expect(openGraphDescriptionCount).toBe(1);
+        }
         const structuredData = page.locator('script[type="application/ld+json"]');
         for (let index = 0; index < await structuredData.count(); index += 1) {
             await structuredData.nth(index).evaluate((script) => JSON.parse(script.textContent));
